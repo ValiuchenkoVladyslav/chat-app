@@ -1,0 +1,15 @@
+{
+   "compilerOptions": {
+      "skipLibCheck": true,
+      "noEmit": true,
+
+      "lib": ["esnext", "dom"],
+      "target": "esnext",
+
+      "paths": {
+         "~/*": ["./src/lib/*"]
+      },
+
+      "types": ["bun-types"]
+   }
+}
