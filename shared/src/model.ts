@@ -1,8 +1,10 @@
-import { int, object, type output, string, uuid } from "zod/v4";
+import { hex, int, object, type output, string, uuid } from "zod/v4";
 
 export function str(min: number, max: number) {
    return string().trim().min(min).max(max);
 }
+
+export const securityCode = hex().length(8).brand<"securityCode">();
 
 export namespace User {
    export const schema = object({
