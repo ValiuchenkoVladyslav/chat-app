@@ -1,10 +1,5 @@
-import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
-import App from "./App.tsx";
+import { RootLayout } from "./app/+layout";
 
-createRoot(document.body).render(
-   <StrictMode>
-      <App />
-   </StrictMode>,
-);
+createRoot(document.body).render(<RootLayout />);
