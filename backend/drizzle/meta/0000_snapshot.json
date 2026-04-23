@@ -1,0 +1,74 @@
+{
+   "id": "96f423ec-4380-4c03-9925-b80585b6fb07",
+   "prevId": "00000000-0000-0000-0000-000000000000",
+   "version": "7",
+   "dialect": "postgresql",
+   "tables": {
+      "public.User": {
+         "name": "User",
+         "schema": "",
+         "columns": {
+            "id": {
+               "name": "id",
+               "type": "integer",
+               "primaryKey": true,
+               "notNull": true,
+               "identity": {
+                  "type": "always",
+                  "name": "User_id_seq",
+                  "schema": "public",
+                  "increment": "1",
+                  "startWith": "1",
+                  "minValue": "1",
+                  "maxValue": "2147483647",
+                  "cache": "1",
+                  "cycle": false
+               }
+            },
+            "createdAt": {
+               "name": "createdAt",
+               "type": "timestamp",
+               "primaryKey": false,
+               "notNull": true,
+               "default": "now()"
+            },
+            "credentials": {
+               "name": "credentials",
+               "type": "jsonb",
+               "primaryKey": false,
+               "notNull": true
+            },
+            "username": {
+               "name": "username",
+               "type": "text",
+               "primaryKey": false,
+               "notNull": true
+            },
+            "pfp": {
+               "name": "pfp",
+               "type": "uuid",
+               "primaryKey": false,
+               "notNull": true
+            }
+         },
+         "indexes": {},
+         "foreignKeys": {},
+         "compositePrimaryKeys": {},
+         "uniqueConstraints": {},
+         "policies": {},
+         "checkConstraints": {},
+         "isRLSEnabled": false
+      }
+   },
+   "enums": {},
+   "schemas": {},
+   "sequences": {},
+   "roles": {},
+   "policies": {},
+   "views": {},
+   "_meta": {
+      "columns": {},
+      "schemas": {},
+      "tables": {}
+   }
+}

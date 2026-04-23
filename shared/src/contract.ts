@@ -22,7 +22,7 @@ export const contract = {
             .errors({
                TOO_MANY_REQUESTS: {},
             })
-            .input(User.schema.pick({ username: true, password: true }))
+            .input(User.schema.shape.credentials)
             .output(type<boolean>()),
 
          signInConfirm: oc
