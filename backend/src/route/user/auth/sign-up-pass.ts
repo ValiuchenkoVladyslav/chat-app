@@ -48,7 +48,7 @@ export const signUpPass = os.user.auth.signUpPass.handler(
       await sendMail(
          input.email,
          "Confirm Sign Up",
-         `<p>Your security code is ${securityCode}</p>`,
+         `<p>Your security code is <b>${securityCode}</b>.</p>`,
       );
 
       const signUpClaims: SignUpClaims = {

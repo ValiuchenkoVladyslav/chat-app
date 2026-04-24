@@ -43,7 +43,7 @@ export namespace Session {
          return null;
       }
 
-      return session.userId;
+      return session.userId as User.Valid["id"];
    }
 
    const EXPIRES_SECS = 60 * 60 * 24;

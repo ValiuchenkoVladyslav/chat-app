@@ -5,6 +5,8 @@ import type {
 } from "@orpc/server/plugins";
 import { contract } from "@repo/shared/contract";
 
+import { Session } from "~/auth";
+
 export interface Ctx
    extends RequestHeadersPluginContext,
       ResponseHeadersPluginContext {}
@@ -25,3 +27,22 @@ export const os = implement(contract)
          },
       });
    });
+
+export const pos = os.use(async ({ context, errors, next }) => {
+   if (!("UNAUTHORIZED" in errors)) {
+      throw errors.INTERNAL_SERVER_ERROR({
+         message: "Tried to check auth where it's not defined in the contract",
+      });
+   }
+
+   const uid = await Session.get(context.reqHeaders);
+   if (!uid) {
+      throw errors.UNAUTHORIZED();
+   }
+
+   return next({
+      context: {
+         uid,
+      },
+   });
+});

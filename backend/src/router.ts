@@ -1,17 +1,28 @@
 // biome-ignore-all lint/suspicious/noExplicitAny: TODO implement contract
 
 import { os } from "~/os";
-import { signUpPass, signUpPassConfirm } from "./route/sign-up-pass";
+import { me } from "./route/user/auth/me";
+import { signInPass, signInPassConfirm } from "./route/user/auth/sign-in-pass";
+import { signOut } from "./route/user/auth/sign-out";
+import { signUpPass, signUpPassConfirm } from "./route/user/auth/sign-up-pass";
+import { find } from "./route/user/find";
+import { getProfile } from "./route/user/get-profile";
 
 export const router = os.router({
    user: {
       auth: {
          signUpPass,
          signUpPassConfirm,
-      } as any, // TODO
+         signInPass,
+         signInPassConfirm,
 
-      getProfile: {} as any, // TODO
-      find: {} as any, // TODO
+         me,
+
+         signOut,
+      },
+
+      getProfile,
+      find,
    },
 
    chat: {

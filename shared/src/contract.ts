@@ -33,6 +33,7 @@ export const contract = {
          signInPass: oc
             .errors({
                TOO_MANY_REQUESTS: {},
+               BAD_REQUEST: {},
             })
             .input(
                object({
@@ -40,7 +41,7 @@ export const contract = {
                   password: str(8, 64),
                }),
             )
-            .output(type<boolean>()),
+            .output(type<true>()),
 
          signInPassConfirm: oc
             .errors({
@@ -48,9 +49,16 @@ export const contract = {
                TOO_MANY_REQUESTS: {},
             })
             .input(securityCode)
-            .output(type<User.Valid | null>()),
+            .output(type<User.Valid>()),
 
-         logOut: oc
+         me: oc
+            .errors({
+               UNAUTHORIZED: {},
+               TOO_MANY_REQUESTS: {},
+            })
+            .output(type<User.Valid>()),
+
+         signOut: oc
             .errors({
                UNAUTHORIZED: {},
                TOO_MANY_REQUESTS: {},

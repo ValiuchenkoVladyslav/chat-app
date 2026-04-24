@@ -1,7 +1,6 @@
 import {
    coerce,
    date,
-   email,
    hex,
    int,
    object,
