@@ -1,4 +1,5 @@
 import {
+   coerce,
    date,
    email,
    hex,
@@ -12,6 +13,9 @@ import {
 export function str(min: number, max: number) {
    return string().trim().min(min).max(max);
 }
+
+// cassandra-driver returns TimeUuid object which has .toString method
+export const timeUuid = coerce.string().pipe(uuid({ version: "v1" }));
 
 export const securityCode = hex().length(8).brand<"securityCode">();
 
@@ -36,7 +40,7 @@ export namespace User {
 
 export namespace Chat {
    export const schema = object({
-      id: uuid({ version: "v1" }).brand<"chatId">(),
+      id: timeUuid.brand<"chatId">(),
    });
 
    export type Valid = output<typeof schema>;
@@ -52,7 +56,7 @@ export namespace Group {
 
 export namespace Message {
    export const schema = object({
-      id: uuid({ version: "v1" }).brand<"messageId">(),
+      id: timeUuid.brand<"messageId">(),
       text: str(1, 2048).brand<"text">(),
       chatId: Chat.schema.shape.id,
       author: User.schema.shape.id,
