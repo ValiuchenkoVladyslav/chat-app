@@ -87,6 +87,7 @@ export const contract = {
       create: oc
          .errors({
             UNAUTHORIZED: {},
+            NOT_FOUND: {},
             TOO_MANY_REQUESTS: {},
          })
          .input(User.schema.shape.id)
@@ -95,6 +96,7 @@ export const contract = {
       sendMessage: oc
          .errors({
             UNAUTHORIZED: {},
+            NOT_FOUND: {},
             TOO_MANY_REQUESTS: {},
          })
          .input(Message.schema.omit({ id: true }))

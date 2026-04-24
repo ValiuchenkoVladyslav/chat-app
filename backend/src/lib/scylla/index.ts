@@ -1,4 +1,4 @@
-import { Chat, Group, Message } from "@repo/shared/model";
+import { Chat, Group, Message, type User } from "@repo/shared/model";
 import { types as CDTypes, Client, type QueryOptions } from "cassandra-driver";
 
 import { env } from "~/env";
@@ -21,42 +21,64 @@ const PREPARE: QueryOptions = {
    prepare: true,
 };
 
-export class ChatRepo {
-   static async insert(): Promise<Chat.Valid["id"]> {
-      const id = uuidv1.now();
+const PREPARE_LOGGED: QueryOptions = {
+   prepare: true,
+   logged: true,
+};
 
-      await client.execute(`INSERT INTO chats (id) VALUES (?)`, [id], PREPARE);
+export namespace ChatRepo {
+   export async function create(
+      from: User.Valid["id"],
+      to: User.Valid["id"],
+   ): Promise<Chat.Valid["id"]> {
+      const chatId = uuidv1.now();
 
-      return Chat.schema.shape.id.parse(id);
-   }
-
-   static async get(id: Chat.Valid["id"]): Promise<Chat.Valid | null> {
-      const res = await client.execute(
-         `SELECT * FROM chats WHERE id = ?`,
-         [id],
-         PREPARE,
+      await client.batch(
+         [
+            {
+               query: `INSERT INTO chats (id) VALUES (?)`,
+               params: [chatId],
+            },
+            {
+               query: `INSERT INTO chat_participants ("chatId", "userId") VALUES (?, ?)`,
+               params: [chatId, from],
+            },
+            {
+               query: `INSERT INTO chat_participants ("chatId", "userId") VALUES (?, ?)`,
+               params: [chatId, to],
+            },
+         ],
+         PREPARE_LOGGED,
       );
 
-      if (!res.rows[0]) {
-         return null;
-      }
-
-      return Chat.schema.parse(res.rows[0]);
+      return Chat.schema.shape.id.parse(chatId);
    }
 
-   static async delete(id: Chat.Valid["id"]): Promise<boolean> {
-      const res = await client.execute(
-         `DELETE FROM chats WHERE id = ?`,
-         [id],
-         PREPARE,
+   export async function del(chatId: Chat.Valid["id"]): Promise<boolean> {
+      const res = await client.batch(
+         [
+            {
+               query: `DELETE FROM chats WHERE id = ? IF EXISTS`,
+               params: [chatId],
+            },
+            {
+               query: `DELETE FROM chat_participants WHERE "chatId" = ?`,
+               params: [chatId],
+            },
+            {
+               query: `DELETE FROM messages WHERE "chatId" = ?`,
+               params: [chatId],
+            },
+         ],
+         PREPARE_LOGGED,
       );
 
       return res.wasApplied();
    }
 }
 
-export class GroupRepo {
-   static async insert(
+export namespace GroupRepo {
+   export async function create(
       val: Omit<Group.Valid, "id">,
    ): Promise<Group.Valid["id"]> {
       const id = uuidv1.now();
@@ -70,7 +92,9 @@ export class GroupRepo {
       return Group.schema.shape.id.parse(id);
    }
 
-   static async get(id: Group.Valid["id"]): Promise<Group.Valid | null> {
+   export async function get(
+      id: Group.Valid["id"],
+   ): Promise<Group.Valid | null> {
       const res = await client.execute(
          `SELECT * FROM groups WHERE id = ?`,
          [id],
@@ -85,56 +109,88 @@ export class GroupRepo {
       return Group.schema.parse(row);
    }
 
-   static async delete(id: Group.Valid["id"]): Promise<boolean> {
-      const res = await client.execute(
-         `DELETE FROM groups WHERE id = ?`,
-         [id],
-         PREPARE,
+   export async function del(groupId: Group.Valid["id"]): Promise<boolean> {
+      const res = await client.batch(
+         [
+            {
+               query: `DELETE FROM groups WHERE id = ? IF EXISTS`,
+               params: [groupId],
+            },
+            {
+               query: `DELETE FROM chat_participants WHERE "chatId" = ?`,
+               params: [groupId],
+            },
+            {
+               query: `DELETE FROM messages WHERE "chatId" = ?`,
+               params: [groupId],
+            },
+         ],
+         PREPARE_LOGGED,
       );
 
       return res.wasApplied();
    }
 }
 
-export class MessageRepo {
-   static async insert(
+export namespace MessageRepo {
+   export async function insertIntoChat(
       val: Omit<Message.Valid, "id">,
-   ): Promise<Message.Valid["id"]> {
+   ): Promise<Message.Valid["id"] | null> {
       const id = uuidv1.now();
 
-      await client.execute(
-         `INSERT INTO messages (chatId, id, authorId, text) VALUES (?, ?, ?, ?)`,
-         [val.chatId, id, val.author, val.text],
+      const res = await client.batch(
+         [
+            {
+               query: `UPDATE chats SET id = id WHERE id = ? IF EXISTS`,
+               params: [val.chatId],
+            },
+            {
+               query: `INSERT INTO messages ("chatId", id, "authorId", text) VALUES (?, ?, ?, ?)`,
+               params: [val.chatId, id, val.author, val.text],
+            },
+         ],
          PREPARE,
       );
+
+      if (!res.wasApplied()) {
+         return null;
+      }
 
       return Message.schema.shape.id.parse(id);
    }
 
-   static async get(
-      id: Message.Valid["id"],
-      chatId: Message.Valid["chatId"],
-   ): Promise<Message.Valid | null> {
-      const res = await client.execute(
-         `SELECT * FROM messages WHERE chatId = ? AND id = ?`,
-         [chatId, id],
+   export async function insertIntoGroup(
+      val: Omit<Message.Valid, "id">,
+   ): Promise<Message.Valid["id"] | null> {
+      const id = uuidv1.now();
+
+      const res = await client.batch(
+         [
+            {
+               query: `UPDATE groups SET id = id WHERE id = ? IF EXISTS`,
+               params: [val.chatId],
+            },
+            {
+               query: `INSERT INTO messages ("chatId", id, "authorId", text) VALUES (?, ?, ?, ?)`,
+               params: [val.chatId, id, val.author, val.text],
+            },
+         ],
          PREPARE,
       );
 
-      const row = res.rows.at(0);
-      if (!row) {
+      if (!res.wasApplied()) {
          return null;
       }
 
-      return Message.schema.parse(row);
+      return Message.schema.shape.id.parse(id);
    }
 
-   static async delete(
+   export async function del(
       id: Message.Valid["id"],
       chatId: Message.Valid["chatId"],
    ): Promise<boolean> {
       const res = await client.execute(
-         `DELETE FROM messages WHERE chatId = ? AND id = ?`,
+         `DELETE FROM messages WHERE "chatId" = ? AND id = ?`,
          [chatId, id],
          PREPARE,
       );

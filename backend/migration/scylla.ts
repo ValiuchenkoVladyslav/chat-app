@@ -31,6 +31,24 @@ try {
       );
    `);
 
+   // server channels may be groups?
+
+   await client.execute(`
+      CREATE TABLE IF NOT EXISTS ${env.SCYLLA_KEYSPACE}.chat_participants (
+         "chatId" timeuuid,
+         "userId" int,
+         PRIMARY KEY (("chatId"), "userId")
+      );
+   `);
+
+   await client.execute(`
+      CREATE MATERIALIZED VIEW IF NOT EXISTS ${env.SCYLLA_KEYSPACE}.chat_participants_by_user AS
+         SELECT "chatId", "userId"
+         FROM ${env.SCYLLA_KEYSPACE}.chat_participants
+         WHERE "userId" IS NOT NULL AND "chatId" IS NOT NULL
+         PRIMARY KEY (("userId"), "chatId");
+   `);
+
    await client.execute(`
       CREATE TABLE IF NOT EXISTS ${env.SCYLLA_KEYSPACE}.messages (
          "chatId" timeuuid,
@@ -39,10 +57,6 @@ try {
          "text" text,
          PRIMARY KEY ("chatId", "id")
       ) WITH CLUSTERING ORDER BY ("id" DESC);
-   `);
-
-   await client.execute(`
-      CREATE INDEX IF NOT EXISTS idx_messages_author ON ${env.SCYLLA_KEYSPACE}.messages ("authorId");
    `);
 
    console.log("Migration successful");

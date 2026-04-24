@@ -1,6 +1,6 @@
-// biome-ignore-all lint/suspicious/noExplicitAny: TODO implement contract
-
 import { os } from "~/os";
+import { create } from "./route/chat/create";
+import { sendMessage } from "./route/chat/send-message";
 import { me } from "./route/user/auth/me";
 import { signInPass, signInPassConfirm } from "./route/user/auth/sign-in-pass";
 import { signOut } from "./route/user/auth/sign-out";
@@ -26,7 +26,7 @@ export const router = os.router({
    },
 
    chat: {
-      create: {} as any, // TODO
-      sendMessage: {} as any, // TODO
+      create,
+      sendMessage,
    },
 });
