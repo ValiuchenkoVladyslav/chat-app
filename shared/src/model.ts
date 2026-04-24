@@ -20,22 +20,14 @@ export const timeUuid = coerce.string().pipe(uuid({ version: "v1" }));
 export const securityCode = hex().length(8).brand<"securityCode">();
 
 export namespace User {
-   export const credentialsSchema = object({
-      email: email().brand<"email">(),
-      password: str(8, 64).brand<"password">(),
-   });
-
    export const schema = object({
       id: int().nonnegative().brand<"userId">(),
       createdAt: date().brand<"userCreatedAt">(),
       username: str(3, 16).brand<"username">(),
       pfp: uuid({ version: "v1" }).brand<"pfp">(),
-
-      credentials: credentialsSchema,
    });
 
    export type Valid = output<typeof schema>;
-   export type Public = Omit<Valid, "credentials">;
 }
 
 export namespace Chat {

@@ -5,7 +5,8 @@
    "sideEffects": false,
    "exports": {
       "./model": "./src/model.ts",
-      "./contract": "./src/contract.ts"
+      "./contract": "./src/contract.ts",
+      "./encoding": "./src/encoding.ts"
    },
    "dependencies": {
       "@orpc/contract": "^1.13.14",

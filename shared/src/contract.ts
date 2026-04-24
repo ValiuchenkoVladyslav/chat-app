@@ -1,36 +1,54 @@
-import { oc, type } from "@orpc/contract";
-import { type Chat, Message, securityCode, User } from "./model";
+import { oc as _oc, type } from "@orpc/contract";
+import { email, object } from "zod/v4";
+import { type Chat, Message, securityCode, str, User } from "./model";
+
+const oc = _oc.errors({
+   INTERNAL_SERVER_ERROR: {},
+});
 
 export const contract = {
    user: {
       auth: {
-         signUp: oc
+         signUpPass: oc
             .errors({
+               BAD_REQUEST: {},
                TOO_MANY_REQUESTS: {},
             })
-            .input(User.schema.omit({ id: true }))
-            .output(type<boolean>()),
+            .input(
+               User.schema.omit({ id: true, createdAt: true }).extend({
+                  email: email(),
+                  password: str(8, 64),
+               }),
+            )
+            .output(type<true>()),
 
-         signUpConfirm: oc
+         signUpPassConfirm: oc
             .errors({
+               BAD_REQUEST: {},
                TOO_MANY_REQUESTS: {},
             })
             .input(securityCode)
-            .output(type<User.Public | null>()),
+            .output(type<User.Valid>()),
 
-         signIn: oc
+         signInPass: oc
             .errors({
                TOO_MANY_REQUESTS: {},
             })
-            .input(User.schema.shape.credentials)
+            .input(
+               object({
+                  email: email(),
+                  password: str(8, 64),
+               }),
+            )
             .output(type<boolean>()),
 
-         signInConfirm: oc
+         signInPassConfirm: oc
             .errors({
+               BAD_REQUEST: {},
                TOO_MANY_REQUESTS: {},
             })
             .input(securityCode)
-            .output(type<User.Public | null>()),
+            .output(type<User.Valid | null>()),
 
          logOut: oc
             .errors({
@@ -46,7 +64,7 @@ export const contract = {
             TOO_MANY_REQUESTS: {},
          })
          .input(User.schema.shape.username)
-         .output(type<User.Public | null>()),
+         .output(type<User.Valid | null>()),
 
       getProfile: oc
          .errors({
@@ -54,7 +72,7 @@ export const contract = {
             TOO_MANY_REQUESTS: {},
          })
          .input(User.schema.shape.id)
-         .output(type<User.Public | null>()),
+         .output(type<User.Valid | null>()),
    },
 
    chat: {

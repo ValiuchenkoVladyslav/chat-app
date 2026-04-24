@@ -1,11 +1,19 @@
 import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
-import { CORSPlugin } from "@orpc/server/plugins";
+import {
+   CORSPlugin,
+   RequestHeadersPlugin,
+   ResponseHeadersPlugin,
+} from "@orpc/server/plugins";
 
-const router = {};
+import { router } from "./router";
 
 const handler = new RPCHandler(router, {
-   plugins: [new CORSPlugin()],
+   plugins: [
+      new CORSPlugin(),
+      new RequestHeadersPlugin(),
+      new ResponseHeadersPlugin(),
+   ],
    interceptors: [
       onError((err) => {
          console.error(err);
@@ -17,10 +25,13 @@ const server = Bun.serve({
    async fetch(req) {
       const res = await handler.handle(req);
 
-      return new Response("");
+      return (
+         res.response ??
+         new Response(null, {
+            status: 404,
+         })
+      );
    },
 });
 
-console.log("Hello world!", server.port);
-
-// https://github.com/middleapi/orpc-multiservice-monorepo-playground/blob/main/packages/chat-contract/src/contract/room.ts
+console.log("Serving on port", server.port);

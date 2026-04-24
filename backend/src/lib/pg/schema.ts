@@ -1,18 +1,73 @@
+import type { User } from "@repo/shared/model";
+import { isNotNull, or } from "drizzle-orm";
 import {
+   check,
+   index,
    integer,
-   jsonb,
    pgTable,
    text,
    timestamp,
    uuid,
 } from "drizzle-orm/pg-core";
 
-export const userTbl = pgTable("User", {
-   id: integer().primaryKey().generatedAlwaysAsIdentity(),
-   createdAt: timestamp().notNull().defaultNow(),
+export const emailPassCreds = pgTable("EmailPassCredentials", {
+   email: text().primaryKey(),
+   passwordHash: text().notNull(),
 
-   credentials: jsonb().notNull(),
-
-   username: text().notNull(),
-   pfp: uuid().notNull(),
+   createdAt: timestamp().defaultNow(),
 });
+
+export const googleOAuthCreds = pgTable("GoogleOAuthCredentials", {
+   email: text().primaryKey(),
+   googleId: text().notNull().unique(),
+
+   createdAt: timestamp().defaultNow(),
+});
+
+export const userTbl = pgTable(
+   "User",
+   {
+      id: integer()
+         .primaryKey()
+         .generatedAlwaysAsIdentity()
+         .$type<User.Valid["id"]>(),
+      createdAt: timestamp()
+         .notNull()
+         .defaultNow()
+         .$type<User.Valid["createdAt"]>(),
+
+      emailPassCreds: text().references(() => emailPassCreds.email, {
+         onDelete: "set null",
+      }),
+      googleOAuthCreds: text().references(() => googleOAuthCreds.email, {
+         onDelete: "set null",
+      }),
+
+      username: text().notNull().unique().$type<User.Valid["username"]>(),
+      pfp: uuid().notNull().$type<User.Valid["pfp"]>(),
+   },
+   (tbl) => [
+      // find user by email
+      index("EmailIdx").on(tbl.emailPassCreds),
+      index("GoogleEmailIdx").on(tbl.googleOAuthCreds),
+
+      // validate at least one auth method exists
+      check(
+         "AuthCredentialsCheck",
+         // biome-ignore lint/style/noNonNullAssertion: `or` won't evaluate to null here
+         or(isNotNull(tbl.emailPassCreds), isNotNull(tbl.googleOAuthCreds))!,
+      ),
+   ],
+);
+
+export const sessionTbl = pgTable(
+   "Session",
+   {
+      tokenHash: text().primaryKey(),
+      expiresAt: timestamp().notNull(),
+      userId: integer()
+         .notNull()
+         .references(() => userTbl.id, { onDelete: "cascade" }),
+   },
+   (tbl) => [index("ExpiresAtIdx").on(tbl.expiresAt)],
+);

@@ -1,6 +1,27 @@
-import { array, object, string, url } from "zod/v4";
+import {
+   array,
+   coerce,
+   email,
+   hex,
+   object,
+   string,
+   url,
+   enum as zEnum,
+} from "zod/v4";
 
 const envSchema = object({
+   NODE_ENV: zEnum(["development", "production"]),
+
+   COOKIE_ENC_KEY: hex()
+      .transform(Uint8Array.fromHex)
+      .refine((val) => val.length === 32), // chacha key length
+
+   SMTP_USER: string(),
+   SMTP_PASSWORD: string(),
+   SMTP_HOST: string(),
+   SMTP_PORT: coerce.number().int().min(0).max(65535),
+   APP_EMAIL: email(),
+
    PG_URL: url(),
 
    SCYLLA_USERNAME: string(),
