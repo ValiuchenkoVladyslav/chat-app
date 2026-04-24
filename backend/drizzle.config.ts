@@ -5,7 +5,7 @@ if (!process.env.PG_URL) {
 }
 
 export default defineConfig({
-   out: "./drizzle",
+   out: "./migration/pg",
    schema: "./src/lib/pg/schema.ts",
    dialect: "postgresql",
    dbCredentials: {
