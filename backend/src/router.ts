@@ -1,5 +1,7 @@
 import { os } from "~/os";
 import { create } from "./route/chat/create";
+import { deleteMessage } from "./route/chat/delete-message";
+import { getMessages } from "./route/chat/get-messages";
 import { sendMessage } from "./route/chat/send-message";
 import { me } from "./route/user/auth/me";
 import { signInPass, signInPassConfirm } from "./route/user/auth/sign-in-pass";
@@ -28,5 +30,7 @@ export const router = os.router({
    chat: {
       create,
       sendMessage,
+      getMessages,
+      deleteMessage,
    },
 });

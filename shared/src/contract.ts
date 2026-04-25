@@ -1,6 +1,6 @@
 import { oc as _oc, type } from "@orpc/contract";
-import { email, object } from "zod/v4";
-import { type Chat, Message, securityCode, str, User } from "./model";
+import { email, int, object } from "zod/v4";
+import { Chat, Message, securityCode, str, User } from "./model";
 
 const oc = _oc.errors({
    INTERNAL_SERVER_ERROR: {},
@@ -101,5 +101,33 @@ export const contract = {
          })
          .input(Message.schema.omit({ id: true }))
          .output(type<Message.Valid["id"]>()),
+
+      getMessages: oc
+         .errors({
+            UNAUTHORIZED: {},
+            TOO_MANY_REQUESTS: {},
+         })
+         .input(
+            object({
+               chatId: Chat.schema.shape.id,
+               limit: int().positive().max(100),
+               after: Message.schema.shape.id.optional(),
+            }),
+         )
+         .output(type<Message.Valid[]>()),
+
+      deleteMessage: oc
+         .errors({
+            UNAUTHORIZED: {},
+            BAD_REQUEST: {},
+            TOO_MANY_REQUESTS: {},
+         })
+         .input(
+            object({
+               id: Message.schema.shape.id,
+               chatId: Chat.schema.shape.id,
+            }),
+         )
+         .output(type<true>()),
    },
 };

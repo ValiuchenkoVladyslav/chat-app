@@ -1,5 +1,6 @@
 import { Chat, Group, Message, type User } from "@repo/shared/model";
 import { types as CDTypes, Client, type QueryOptions } from "cassandra-driver";
+import { array } from "zod/v4";
 
 import { env } from "~/env";
 
@@ -185,13 +186,33 @@ export namespace MessageRepo {
       return Message.schema.shape.id.parse(id);
    }
 
+   const messagesArr = array(Message.schema);
+   export async function getLastMessages(
+      chatId: Chat.Valid["id"],
+      limit: number,
+      afterId?: Message.Valid["id"],
+   ): Promise<Message.Valid[]> {
+      const res = await client.execute(
+         afterId
+            ? `SELECT "chatId", id, "authorId", text FROM messages WHERE "chatId" = ? AND id < ? LIMIT ?`
+            : `SELECT "chatId", id, "authorId", text FROM messages WHERE "chatId" = ? LIMIT ?`,
+
+         afterId ? [chatId, afterId, limit] : [chatId, limit],
+
+         PREPARE,
+      );
+
+      return messagesArr.parse(res.rows);
+   }
+
    export async function del(
       id: Message.Valid["id"],
       chatId: Message.Valid["chatId"],
+      authorId: User.Valid["id"],
    ): Promise<boolean> {
       const res = await client.execute(
-         `DELETE FROM messages WHERE "chatId" = ? AND id = ?`,
-         [chatId, id],
+         `DELETE FROM messages WHERE "chatId" = ? AND id = ? IF "authorId" = ?`,
+         [chatId, id, authorId],
          PREPARE,
       );
 
