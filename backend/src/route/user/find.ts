@@ -1,4 +1,4 @@
-import { pos } from "~/os";
+import { pos } from "~/os/ws";
 import { eq, pg, userTbl } from "~/pg";
 
 export const find = pos.user.find.handler(async ({ input }) => {

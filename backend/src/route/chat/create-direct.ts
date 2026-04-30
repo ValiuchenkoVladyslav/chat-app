@@ -1,5 +1,5 @@
 import { publish } from "~/event";
-import { pos } from "~/os";
+import { pos } from "~/os/ws";
 import { eq, pg, userTbl } from "~/pg";
 import { ChatRepo } from "~/scylla";
 

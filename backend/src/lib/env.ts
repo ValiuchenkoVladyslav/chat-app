@@ -1,16 +1,9 @@
-import {
-   array,
-   coerce,
-   email,
-   hex,
-   object,
-   string,
-   url,
-   enum as zEnum,
-} from "zod/v4";
+import { coerce, email, hex, object, string, url, enum as zEnum } from "zod/v4";
 
 const envSchema = object({
    NODE_ENV: zEnum(["development", "production"]),
+
+   FRONTEND_ORIGIN: string(),
 
    COOKIE_ENC_KEY: hex()
       .transform(Uint8Array.fromHex)
@@ -30,7 +23,10 @@ const envSchema = object({
    SCYLLA_KEYSPACE: string(),
    SCYLLA_CONTACT_POINTS: string()
       .transform((str) => JSON.parse(str))
-      .pipe(array(string())),
+      .pipe(string().array()),
+
+   NATS_HOST: string(),
+   NATS_TOKEN: string(),
 });
 
 export const env = Object.freeze(envSchema.parse(process.env));

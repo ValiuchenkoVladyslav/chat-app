@@ -3,7 +3,7 @@ import { Text } from "@repo/shared/encoding";
 import { Password, Session } from "~/auth";
 import { decrypt, encrypt } from "~/chacha20";
 import { env } from "~/env";
-import { os } from "~/os";
+import { os } from "~/os/http";
 import { emailPassCreds, eq, pg, userTbl } from "~/pg";
 import { sendMail } from "~/smtp";
 
@@ -12,7 +12,7 @@ type SignInClaims = {
    securityCode: string;
 };
 
-export const signInPass = os.user.auth.signInPass.handler(
+export const signInPass = os.auth.signInPass.handler(
    async ({ input, errors, context }) => {
       const passHash = await pg
          .select({ hashed: emailPassCreds.passwordHash })
@@ -54,7 +54,7 @@ export const signInPass = os.user.auth.signInPass.handler(
    },
 );
 
-export const signInPassConfirm = os.user.auth.signInPassConfirm.handler(
+export const signInPassConfirm = os.auth.signInPassConfirm.handler(
    async ({ input, errors, context }) => {
       const strClaims = getCookie(context.reqHeaders, "Sign-In-Pass-Process");
       if (!strClaims) {

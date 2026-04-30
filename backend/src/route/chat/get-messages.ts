@@ -1,4 +1,4 @@
-import { pos } from "~/os";
+import { pos } from "~/os/ws";
 import { MessageRepo } from "~/scylla";
 
 export const getMessages = pos.chat.getMessages.handler(

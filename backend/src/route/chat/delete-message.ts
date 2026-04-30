@@ -1,5 +1,5 @@
 import { publish } from "~/event";
-import { pos } from "~/os";
+import { pos } from "~/os/ws";
 import { MessageRepo } from "~/scylla";
 
 export const deleteMessage = pos.chat.deleteMessage.handler(
@@ -9,7 +9,7 @@ export const deleteMessage = pos.chat.deleteMessage.handler(
          throw errors.BAD_REQUEST({ message: "Failed to delete message" });
       }
 
-      publish.deleteMsg(input.id, input.chatId);
+      publish.delMsg(input.id, input.chatId);
 
       return res;
    },

@@ -1,7 +1,7 @@
-import { pos } from "~/os";
+import { pos } from "~/os/ws";
 import { eq, pg, userTbl } from "~/pg";
 
-export const me = pos.user.auth.me.handler(async ({ context }) => {
+export const me = pos.user.me.handler(async ({ context }) => {
    const [user] = await pg
       .select()
       .from(userTbl)

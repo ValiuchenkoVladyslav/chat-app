@@ -5,7 +5,8 @@
    "sideEffects": false,
    "exports": {
       "./model": "./src/model.ts",
-      "./contract": "./src/contract.ts",
+      "./contract/http": "./src/contract/http.ts",
+      "./contract/ws": "./src/contract/ws.ts",
       "./encoding": "./src/encoding.ts"
    },
    "dependencies": {

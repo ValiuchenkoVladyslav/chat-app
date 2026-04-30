@@ -4,7 +4,7 @@ import type { User } from "@repo/shared/model";
 import { Password, Session } from "~/auth";
 import { decrypt, encrypt } from "~/chacha20";
 import { env } from "~/env";
-import { os } from "~/os";
+import { os } from "~/os/http";
 import { emailPassCreds, eq, or, pg, userTbl } from "~/pg";
 import { sendMail } from "~/smtp";
 
@@ -14,7 +14,7 @@ type SignUpClaims = Omit<User.Valid, "id" | "createdAt"> & {
    securityCode: string;
 };
 
-export const signUpPass = os.user.auth.signUpPass.handler(
+export const signUpPass = os.auth.signUpPass.handler(
    async ({ input, errors, context }) => {
       const existingUser = await pg
          .select({ username: userTbl.username })
@@ -73,7 +73,7 @@ export const signUpPass = os.user.auth.signUpPass.handler(
    },
 );
 
-export const signUpPassConfirm = os.user.auth.signUpPassConfirm.handler(
+export const signUpPassConfirm = os.auth.signUpPassConfirm.handler(
    async ({ input, errors, context }) => {
       const strClaims = getCookie(context.reqHeaders, "Sign-Up-Pass-Process");
       if (!strClaims) {

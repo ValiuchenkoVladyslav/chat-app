@@ -1,36 +1,42 @@
-import { onError } from "@orpc/server";
-import { RPCHandler } from "@orpc/server/fetch";
-import {
-   CORSPlugin,
-   RequestHeadersPlugin,
-   ResponseHeadersPlugin,
-} from "@orpc/server/plugins";
-
-import { router } from "./router";
-
-const handler = new RPCHandler(router, {
-   plugins: [
-      new CORSPlugin(),
-      new RequestHeadersPlugin(),
-      new ResponseHeadersPlugin(),
-   ],
-   interceptors: [
-      onError((err) => {
-         console.error(err);
-      }),
-   ],
-});
+import { http } from "./handler.http";
+import { ws } from "./handler.ws";
 
 const server = Bun.serve({
-   async fetch(req) {
-      const res = await handler.handle(req);
+   async fetch(req, server) {
+      // === websocket handshake ===
+      if (new URL(req.url).pathname === "/ws") {
+         if (server.upgrade(req, { data: req.headers })) {
+            return;
+         }
 
-      return (
-         res.response ??
-         new Response(null, {
-            status: 404,
-         })
-      );
+         return new Response(null, { status: 500 });
+      }
+
+      // === http handler ===
+      const res = await http.handle(req);
+
+      if (res.response) {
+         return res.response;
+      }
+
+      return new Response(null, { status: 404 });
+   },
+
+   websocket: {
+      idleTimeout: Infinity,
+
+      data: new Headers(),
+
+      message(conn, msg) {
+         ws.message(conn, msg, {
+            context: {
+               conn,
+            },
+         });
+      },
+      close(conn) {
+         ws.close(conn);
+      },
    },
 });
 

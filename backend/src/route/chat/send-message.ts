@@ -1,5 +1,5 @@
 import { publish } from "~/event";
-import { pos } from "~/os";
+import { pos } from "~/os/ws";
 import { MessageRepo } from "~/scylla";
 
 export const sendMessage = pos.chat.sendMessage.handler(

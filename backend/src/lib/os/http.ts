@@ -3,16 +3,16 @@ import type {
    RequestHeadersPluginContext,
    ResponseHeadersPluginContext,
 } from "@orpc/server/plugins";
-import { contract } from "@repo/shared/contract";
+import { contract } from "@repo/shared/contract/http";
 
 import { Session } from "~/auth";
 
-export interface Ctx
+export interface HTTPCtx
    extends RequestHeadersPluginContext,
       ResponseHeadersPluginContext {}
 
 export const os = implement(contract)
-   .$context<Ctx>()
+   .$context<HTTPCtx>()
    .use(({ context, errors, next }) => {
       if (!context.reqHeaders || !context.resHeaders) {
          throw errors.INTERNAL_SERVER_ERROR({
