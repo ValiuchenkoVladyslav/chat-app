@@ -1,9 +1,14 @@
-import { oc as _oc, type } from "@orpc/contract";
+import { oc as _oc, eventIterator, type } from "@orpc/contract";
 import { email, int, object } from "zod/v4";
 import { Chat, Message, securityCode, str, User } from "./model";
 
 const oc = _oc.errors({
    INTERNAL_SERVER_ERROR: {},
+   TOO_MANY_REQUESTS: {},
+});
+
+const poc = oc.errors({
+   UNAUTHORIZED: {},
 });
 
 export const contract = {
@@ -12,7 +17,6 @@ export const contract = {
          signUpPass: oc
             .errors({
                BAD_REQUEST: {},
-               TOO_MANY_REQUESTS: {},
             })
             .input(
                User.schema.omit({ id: true, createdAt: true }).extend({
@@ -25,14 +29,12 @@ export const contract = {
          signUpPassConfirm: oc
             .errors({
                BAD_REQUEST: {},
-               TOO_MANY_REQUESTS: {},
             })
             .input(securityCode)
             .output(type<User.Valid>()),
 
          signInPass: oc
             .errors({
-               TOO_MANY_REQUESTS: {},
                BAD_REQUEST: {},
             })
             .input(
@@ -46,7 +48,6 @@ export const contract = {
          signInPassConfirm: oc
             .errors({
                BAD_REQUEST: {},
-               TOO_MANY_REQUESTS: {},
             })
             .input(securityCode)
             .output(type<User.Valid>()),
@@ -54,58 +55,43 @@ export const contract = {
          me: oc
             .errors({
                UNAUTHORIZED: {},
-               TOO_MANY_REQUESTS: {},
             })
             .output(type<User.Valid>()),
 
          signOut: oc
             .errors({
                UNAUTHORIZED: {},
-               TOO_MANY_REQUESTS: {},
             })
             .output(type<true>()),
       },
 
-      find: oc
-         .errors({
-            UNAUTHORIZED: {},
-            TOO_MANY_REQUESTS: {},
-         })
+      find: poc
          .input(User.schema.shape.username)
          .output(type<User.Valid | null>()),
 
-      getProfile: oc
-         .errors({
-            UNAUTHORIZED: {},
-            TOO_MANY_REQUESTS: {},
-         })
+      getProfile: poc
          .input(User.schema.shape.id)
          .output(type<User.Valid | null>()),
    },
 
    chat: {
-      create: oc
+      createDirect: poc
          .errors({
-            UNAUTHORIZED: {},
             NOT_FOUND: {},
-            TOO_MANY_REQUESTS: {},
          })
          .input(User.schema.shape.id)
          .output(type<Chat.Valid["id"]>()),
 
-      sendMessage: oc
+      sendMessage: poc
          .errors({
-            UNAUTHORIZED: {},
             NOT_FOUND: {},
-            TOO_MANY_REQUESTS: {},
          })
          .input(Message.schema.omit({ id: true }))
          .output(type<Message.Valid["id"]>()),
 
-      getMessages: oc
+      getMessages: poc
          .errors({
-            UNAUTHORIZED: {},
-            TOO_MANY_REQUESTS: {},
+            NOT_FOUND: {},
          })
          .input(
             object({
@@ -114,13 +100,11 @@ export const contract = {
                after: Message.schema.shape.id.optional(),
             }),
          )
-         .output(type<Message.Valid[]>()),
+         .output(type<Omit<Message.Valid, "chatId">[]>()),
 
-      deleteMessage: oc
+      deleteMessage: poc
          .errors({
-            UNAUTHORIZED: {},
             BAD_REQUEST: {},
-            TOO_MANY_REQUESTS: {},
          })
          .input(
             object({
@@ -130,4 +114,6 @@ export const contract = {
          )
          .output(type<true>()),
    },
+
+   events: poc.output(eventIterator(type<unknown>())),
 };

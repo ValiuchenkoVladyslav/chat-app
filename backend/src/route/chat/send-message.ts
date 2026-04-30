@@ -1,13 +1,16 @@
+import { publish } from "~/event";
 import { pos } from "~/os";
 import { MessageRepo } from "~/scylla";
 
 export const sendMessage = pos.chat.sendMessage.handler(
    async ({ input, errors }) => {
-      const chatId = await MessageRepo.insertIntoChat(input);
-      if (!chatId) {
+      const id = await MessageRepo.create(input);
+      if (!id) {
          throw errors.NOT_FOUND({ message: "Chat not found" });
       }
 
-      return chatId;
+      publish.newMsg({ ...input, id });
+
+      return id;
    },
 );
