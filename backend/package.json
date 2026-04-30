@@ -12,11 +12,11 @@
       "scylla:migrate": "bun ./migration/scylla.ts"
    },
    "dependencies": {
-      "@noble/ciphers": "^2.2.0",
       "@orpc/server": "^1.13.14",
       "@repo/shared": "workspace:",
       "cassandra-driver": "^4.8.0",
       "drizzle-orm": "^0.45.2",
+      "nats": "^2.29.3",
       "nodemailer": "^8.0.5",
       "postgres": "^3.4.9",
       "zod": "^4.3.6"

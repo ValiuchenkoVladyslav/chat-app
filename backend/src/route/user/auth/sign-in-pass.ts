@@ -1,11 +1,10 @@
-import { xchacha20poly1305 } from "@noble/ciphers/chacha.js";
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
 import { Text } from "@repo/shared/encoding";
-import { eq } from "drizzle-orm";
 import { Password, Session } from "~/auth";
+import { decrypt, encrypt } from "~/chacha20";
 import { env } from "~/env";
 import { os } from "~/os";
-import { emailPassCreds, pg, userTbl } from "~/pg";
+import { emailPassCreds, eq, pg, userTbl } from "~/pg";
 import { sendMail } from "~/smtp";
 
 type SignInClaims = {
@@ -38,15 +37,12 @@ export const signInPass = os.user.auth.signInPass.handler(
          securityCode,
       };
 
-      const nonce = crypto.getRandomValues(new Uint8Array(24));
-
-      const encClaims = xchacha20poly1305(env.COOKIE_ENC_KEY, nonce).encrypt(
+      const encClaims = encrypt(
          Text.encode(JSON.stringify(signInClaims)),
+         env.COOKIE_ENC_KEY,
       );
 
-      const cookie = `${nonce.toHex()}:${encClaims.toHex()}`;
-
-      setCookie(context.resHeaders, "Sign-In-Pass-Process", cookie, {
+      setCookie(context.resHeaders, "Sign-In-Pass-Process", encClaims.toHex(), {
          secure: env.NODE_ENV === "production",
          maxAge: 10 * 60,
          httpOnly: true,
@@ -67,17 +63,10 @@ export const signInPassConfirm = os.user.auth.signInPassConfirm.handler(
          });
       }
 
-      const parsedClaims = strClaims.split(":");
-      if (parsedClaims.length !== 2) {
-         throw errors.BAD_REQUEST({
-            message: "Invalid claims",
-         });
-      }
-
-      const decrypted = xchacha20poly1305(
+      const decrypted = decrypt(
+         Uint8Array.fromHex(strClaims),
          env.COOKIE_ENC_KEY,
-         Uint8Array.fromHex(parsedClaims[0]),
-      ).decrypt(Uint8Array.fromHex(parsedClaims[1]));
+      );
 
       const claims: SignInClaims = JSON.parse(Text.decode(decrypted));
 

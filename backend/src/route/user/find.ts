@@ -1,6 +1,5 @@
-import { eq } from "drizzle-orm";
 import { pos } from "~/os";
-import { pg, userTbl } from "~/pg";
+import { eq, pg, userTbl } from "~/pg";
 
 export const find = pos.user.find.handler(async ({ input }) => {
    const res = await pg

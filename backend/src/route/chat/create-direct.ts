@@ -1,7 +1,6 @@
-import { eq } from "drizzle-orm";
 import { publish } from "~/event";
 import { pos } from "~/os";
-import { pg, userTbl } from "~/pg";
+import { eq, pg, userTbl } from "~/pg";
 import { ChatRepo } from "~/scylla";
 
 export const createDirect = pos.chat.createDirect.handler(

@@ -1,8 +1,7 @@
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
 import type { User } from "@repo/shared/model";
-import { eq } from "drizzle-orm";
 import { env } from "~/env";
-import { pg, sessionTbl } from "./pg";
+import { eq, pg, sessionTbl } from "~/pg";
 
 export namespace Password {
    export async function hash(password: Bun.StringOrBuffer) {

@@ -1,6 +1,5 @@
-import { eq } from "drizzle-orm";
 import { pos } from "~/os";
-import { pg, userTbl } from "~/pg";
+import { eq, pg, userTbl } from "~/pg";
 
 export const me = pos.user.auth.me.handler(async ({ context }) => {
    const [user] = await pg
