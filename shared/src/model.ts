@@ -50,7 +50,7 @@ export namespace Message {
       id: timeUuid.brand<"messageId">(),
       text: str(1, 2048).brand<"text">(),
       chatId: Chat.schema.shape.id,
-      author: User.schema.shape.id,
+      authorId: User.schema.shape.id,
    });
 
    export type Valid = output<typeof schema>;
