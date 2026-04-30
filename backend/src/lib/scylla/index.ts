@@ -1,6 +1,5 @@
 import { Chat, type Group, Message, type User } from "@repo/shared/model";
 import { types as CDTypes, Client, type QueryOptions } from "cassandra-driver";
-import { array } from "zod/v4";
 
 import { env } from "~/env";
 
@@ -78,6 +77,7 @@ export namespace ChatRepo {
       return Chat.schema.shape.id.parse(groupId);
    }
 
+   const userChatsSchema = Chat.schema.shape.id.array();
    export async function getUserChats(
       uid: User.Valid["id"],
    ): Promise<Chat.Valid["id"][]> {
@@ -87,9 +87,7 @@ export namespace ChatRepo {
          PREPARE,
       );
 
-      return array(Chat.schema.shape.id).parse(
-         res.rows.map((row) => row.get("chatId")),
-      );
+      return userChatsSchema.parse(res.rows.map((row) => row.get("chatId")));
    }
 
    export async function del(chatId: Chat.Valid["id"]): Promise<boolean> {
@@ -143,7 +141,7 @@ export namespace MessageRepo {
       return Message.schema.shape.id.parse(id);
    }
 
-   const messagesArr = array(Message.schema.omit({ chatId: true }));
+   const messagesArr = Message.schema.omit({ chatId: true }).array();
    export async function getLastMessages(
       chatId: Chat.Valid["id"],
       uid: User.Valid["id"],
