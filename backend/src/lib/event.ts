@@ -106,7 +106,7 @@ export namespace subscribe {
                      result.value.subject,
                   );
                }
-            } catch (err) {
+            } catch {
                console.error(
                   "[subscribe.merge] Failed to parse event",
                   result.value.subject,

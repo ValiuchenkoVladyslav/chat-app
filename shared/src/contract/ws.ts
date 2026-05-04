@@ -1,4 +1,4 @@
-import { oc as _oc, eventIterator, type } from "@orpc/contract";
+import { eventIterator, type } from "@orpc/contract";
 import { int, object } from "zod/v4";
 import { Chat, Message, User } from "../model";
 import { poc } from "./oc";
