@@ -3,6 +3,24 @@ import { int, object } from "zod/v4";
 import { Chat, Message, User } from "../model";
 import { poc } from "./oc";
 
+export type ClientEvent =
+   | {
+        kind: "NewDirectChat";
+        data: Chat.Valid;
+     }
+   | {
+        kind: "NewMessage";
+        data: Message.Valid;
+     }
+   | {
+        kind: "EditMessage";
+        data: Omit<Message.Valid, "authorId">;
+     }
+   | {
+        kind: "DeleteMessage";
+        data: Message.Valid["id"];
+     };
+
 export const contract = {
    user: {
       me: poc.output(type<User.Valid>()),
@@ -57,5 +75,5 @@ export const contract = {
          .output(type<true>()),
    },
 
-   events: poc.output(eventIterator(type<unknown>())),
+   events: poc.output(eventIterator(type<ClientEvent>())),
 };

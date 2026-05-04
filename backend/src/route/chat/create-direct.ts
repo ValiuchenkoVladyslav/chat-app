@@ -17,7 +17,7 @@ export const createDirect = pos.chat.createDirect.handler(
 
       const id = await ChatRepo.createDirect(context.uid, input);
 
-      publish.newDirectChat(targetUser.id, { id });
+      publish.newDirectChat(targetUser.id, context.uid, { id });
 
       return id;
    },
