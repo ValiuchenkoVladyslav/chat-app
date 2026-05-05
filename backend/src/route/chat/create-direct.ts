@@ -1,4 +1,4 @@
-import { publish } from "~/event";
+import { publish } from "~/nats";
 import { pos } from "~/os/ws";
 import { eq, pg, userTbl } from "~/pg";
 import { ChatRepo } from "~/scylla";

@@ -1,4 +1,4 @@
-import { subscribe } from "~/event";
+import { subscribe } from "~/nats";
 import { pos } from "~/os/ws";
 import { ChatRepo } from "~/scylla";
 

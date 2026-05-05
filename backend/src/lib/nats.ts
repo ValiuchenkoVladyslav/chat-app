@@ -8,8 +8,6 @@ const nats = await connect({
    token: env.NATS_TOKEN,
 });
 
-console.log("Nats connected to", nats.getServer());
-
 export const jc = JSONCodec();
 
 export namespace publish {
