@@ -12,7 +12,7 @@
       "scylla:migrate": "bun ./migration/scylla.ts"
    },
    "dependencies": {
-      "@orpc/server": "^1.13.14",
+      "@orpc/server": "^1.14.1",
       "@repo/shared": "workspace:",
       "cassandra-driver": "^4.8.0",
       "drizzle-orm": "^0.45.2",
