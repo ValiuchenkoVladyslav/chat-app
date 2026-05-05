@@ -22,7 +22,7 @@ try {
    // chat with title is a group chat
    await client.execute(`
       CREATE TABLE IF NOT EXISTS ${env.SCYLLA_KEYSPACE}.chat (
-         id TIMEUUID PRIMARY KEY
+         id TIMEUUID PRIMARY KEY,
          title TEXT
       );
    `);

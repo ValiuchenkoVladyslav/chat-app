@@ -23,7 +23,7 @@ const server = Bun.serve({
    },
 
    websocket: {
-      idleTimeout: Infinity,
+      idleTimeout: 0,
 
       data: new Headers(),
 
