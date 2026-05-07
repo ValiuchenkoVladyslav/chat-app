@@ -37,7 +37,10 @@ export function Link({
    href,
    ...props
 }: Omit<React.ComponentProps<"a">, "aria-current"> & { href: string }) {
-   const active = useRouteMatch((current) => current === href);
+   const active = useRouteMatch(
+      (current) =>
+         current === href || (current !== "/" && current.startsWith(href)),
+   );
 
    return (
       <a
