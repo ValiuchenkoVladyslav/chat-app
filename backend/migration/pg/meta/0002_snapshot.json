@@ -1,0 +1,268 @@
+{
+   "id": "270e5382-87cd-4b98-94ba-0364e0885c64",
+   "prevId": "33c0c42a-4c0b-4af8-a7c9-bc4263284322",
+   "version": "7",
+   "dialect": "postgresql",
+   "tables": {
+      "public.EmailPassCredentials": {
+         "name": "EmailPassCredentials",
+         "schema": "",
+         "columns": {
+            "email": {
+               "name": "email",
+               "type": "text",
+               "primaryKey": true,
+               "notNull": true
+            },
+            "passwordHash": {
+               "name": "passwordHash",
+               "type": "text",
+               "primaryKey": false,
+               "notNull": true
+            },
+            "createdAt": {
+               "name": "createdAt",
+               "type": "timestamp",
+               "primaryKey": false,
+               "notNull": false,
+               "default": "now()"
+            }
+         },
+         "indexes": {},
+         "foreignKeys": {},
+         "compositePrimaryKeys": {},
+         "uniqueConstraints": {},
+         "policies": {},
+         "checkConstraints": {},
+         "isRLSEnabled": false
+      },
+      "public.GoogleOAuthCredentials": {
+         "name": "GoogleOAuthCredentials",
+         "schema": "",
+         "columns": {
+            "email": {
+               "name": "email",
+               "type": "text",
+               "primaryKey": true,
+               "notNull": true
+            },
+            "googleId": {
+               "name": "googleId",
+               "type": "text",
+               "primaryKey": false,
+               "notNull": true
+            },
+            "createdAt": {
+               "name": "createdAt",
+               "type": "timestamp",
+               "primaryKey": false,
+               "notNull": false,
+               "default": "now()"
+            }
+         },
+         "indexes": {},
+         "foreignKeys": {},
+         "compositePrimaryKeys": {},
+         "uniqueConstraints": {
+            "GoogleOAuthCredentials_googleId_unique": {
+               "name": "GoogleOAuthCredentials_googleId_unique",
+               "nullsNotDistinct": false,
+               "columns": ["googleId"]
+            }
+         },
+         "policies": {},
+         "checkConstraints": {},
+         "isRLSEnabled": false
+      },
+      "public.Session": {
+         "name": "Session",
+         "schema": "",
+         "columns": {
+            "tokenHash": {
+               "name": "tokenHash",
+               "type": "text",
+               "primaryKey": true,
+               "notNull": true
+            },
+            "expiresAt": {
+               "name": "expiresAt",
+               "type": "timestamp",
+               "primaryKey": false,
+               "notNull": true
+            },
+            "userId": {
+               "name": "userId",
+               "type": "integer",
+               "primaryKey": false,
+               "notNull": true
+            }
+         },
+         "indexes": {
+            "ExpiresAtIdx": {
+               "name": "ExpiresAtIdx",
+               "columns": [
+                  {
+                     "expression": "expiresAt",
+                     "isExpression": false,
+                     "asc": true,
+                     "nulls": "last"
+                  }
+               ],
+               "isUnique": false,
+               "concurrently": false,
+               "method": "btree",
+               "with": {}
+            }
+         },
+         "foreignKeys": {
+            "Session_userId_User_id_fk": {
+               "name": "Session_userId_User_id_fk",
+               "tableFrom": "Session",
+               "tableTo": "User",
+               "columnsFrom": ["userId"],
+               "columnsTo": ["id"],
+               "onDelete": "cascade",
+               "onUpdate": "no action"
+            }
+         },
+         "compositePrimaryKeys": {},
+         "uniqueConstraints": {},
+         "policies": {},
+         "checkConstraints": {},
+         "isRLSEnabled": false
+      },
+      "public.User": {
+         "name": "User",
+         "schema": "",
+         "columns": {
+            "id": {
+               "name": "id",
+               "type": "integer",
+               "primaryKey": true,
+               "notNull": true,
+               "identity": {
+                  "type": "always",
+                  "name": "User_id_seq",
+                  "schema": "public",
+                  "increment": "1",
+                  "startWith": "1",
+                  "minValue": "1",
+                  "maxValue": "2147483647",
+                  "cache": "1",
+                  "cycle": false
+               }
+            },
+            "createdAt": {
+               "name": "createdAt",
+               "type": "timestamp",
+               "primaryKey": false,
+               "notNull": true,
+               "default": "now()"
+            },
+            "emailPassCreds": {
+               "name": "emailPassCreds",
+               "type": "text",
+               "primaryKey": false,
+               "notNull": false
+            },
+            "googleOAuthCreds": {
+               "name": "googleOAuthCreds",
+               "type": "text",
+               "primaryKey": false,
+               "notNull": false
+            },
+            "username": {
+               "name": "username",
+               "type": "text",
+               "primaryKey": false,
+               "notNull": true
+            },
+            "pfp": {
+               "name": "pfp",
+               "type": "uuid",
+               "primaryKey": false,
+               "notNull": false
+            }
+         },
+         "indexes": {
+            "EmailIdx": {
+               "name": "EmailIdx",
+               "columns": [
+                  {
+                     "expression": "emailPassCreds",
+                     "isExpression": false,
+                     "asc": true,
+                     "nulls": "last"
+                  }
+               ],
+               "isUnique": false,
+               "concurrently": false,
+               "method": "btree",
+               "with": {}
+            },
+            "GoogleEmailIdx": {
+               "name": "GoogleEmailIdx",
+               "columns": [
+                  {
+                     "expression": "googleOAuthCreds",
+                     "isExpression": false,
+                     "asc": true,
+                     "nulls": "last"
+                  }
+               ],
+               "isUnique": false,
+               "concurrently": false,
+               "method": "btree",
+               "with": {}
+            }
+         },
+         "foreignKeys": {
+            "User_emailPassCreds_EmailPassCredentials_email_fk": {
+               "name": "User_emailPassCreds_EmailPassCredentials_email_fk",
+               "tableFrom": "User",
+               "tableTo": "EmailPassCredentials",
+               "columnsFrom": ["emailPassCreds"],
+               "columnsTo": ["email"],
+               "onDelete": "set null",
+               "onUpdate": "no action"
+            },
+            "User_googleOAuthCreds_GoogleOAuthCredentials_email_fk": {
+               "name": "User_googleOAuthCreds_GoogleOAuthCredentials_email_fk",
+               "tableFrom": "User",
+               "tableTo": "GoogleOAuthCredentials",
+               "columnsFrom": ["googleOAuthCreds"],
+               "columnsTo": ["email"],
+               "onDelete": "set null",
+               "onUpdate": "no action"
+            }
+         },
+         "compositePrimaryKeys": {},
+         "uniqueConstraints": {
+            "User_username_unique": {
+               "name": "User_username_unique",
+               "nullsNotDistinct": false,
+               "columns": ["username"]
+            }
+         },
+         "policies": {},
+         "checkConstraints": {
+            "AuthCredentialsCheck": {
+               "name": "AuthCredentialsCheck",
+               "value": "(\"User\".\"emailPassCreds\" is not null or \"User\".\"googleOAuthCreds\" is not null)"
+            }
+         },
+         "isRLSEnabled": false
+      }
+   },
+   "enums": {},
+   "schemas": {},
+   "sequences": {},
+   "roles": {},
+   "policies": {},
+   "views": {},
+   "_meta": {
+      "columns": {},
+      "schemas": {},
+      "tables": {}
+   }
+}

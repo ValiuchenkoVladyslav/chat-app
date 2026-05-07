@@ -15,6 +15,13 @@
          "when": 1777042691722,
          "tag": "0001_sessions_and_credentials",
          "breakpoints": true
+      },
+      {
+         "idx": 2,
+         "version": "7",
+         "when": 1778194816786,
+         "tag": "0002_nullable-pfps",
+         "breakpoints": true
       }
    ]
 }

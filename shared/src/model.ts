@@ -23,7 +23,7 @@ export namespace User {
       id: int().nonnegative().brand<"userId">(),
       createdAt: date().brand<"userCreatedAt">(),
       username: str(3, 16).brand<"username">(),
-      pfp: uuid({ version: "v1" }).brand<"pfp">(),
+      pfp: uuid({ version: "v1" }).brand<"pfp">().nullable(),
    });
 
    export type Valid = output<typeof schema>;

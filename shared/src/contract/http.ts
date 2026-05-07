@@ -10,7 +10,7 @@ export const contract = {
             BAD_REQUEST: {},
          })
          .input(
-            User.schema.omit({ id: true, createdAt: true }).extend({
+            User.schema.pick({ username: true }).extend({
                email: email(),
                password: str(8, 64),
             }),

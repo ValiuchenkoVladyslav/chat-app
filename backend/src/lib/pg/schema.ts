@@ -44,7 +44,7 @@ export const userTbl = pgTable(
       }),
 
       username: text().notNull().unique().$type<User.Valid["username"]>(),
-      pfp: uuid().notNull().$type<User.Valid["pfp"]>(),
+      pfp: uuid().$type<User.Valid["pfp"]>(),
    },
    (tbl) => [
       // find user by email
