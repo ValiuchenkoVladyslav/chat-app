@@ -4,7 +4,7 @@
    "private": true,
    "scripts": {
       "dev": "bun run --hot src/main.ts",
-      "build": "tsc && bun build --production --target=bun --sourcemap=external --outdir=dist ./src/main.ts && bun run write-version.ts",
+      "build": "tsc && bun build --production --target=bun --sourcemap=external --outdir=dist ./src/main.ts && git rev-parse HEAD:backend > ./dist/VERSION",
       "start": "bun run dist/main.js",
       "pg:gen": "drizzle-kit generate",
       "pg:push": "drizzle-kit push",
