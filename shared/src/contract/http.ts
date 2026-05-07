@@ -1,4 +1,4 @@
-import { oc as _oc, type } from "@orpc/contract";
+import { type ContractRouterClient, type } from "@orpc/contract";
 import { email, object } from "zod/v4";
 import { securityCode, str, User } from "../model";
 import { oc, poc } from "./oc";
@@ -46,3 +46,5 @@ export const contract = {
       signOut: poc.output(type<true>()),
    },
 };
+
+export type Contract = ContractRouterClient<typeof contract>;

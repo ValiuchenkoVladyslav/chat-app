@@ -1,4 +1,4 @@
-import { eventIterator, type } from "@orpc/contract";
+import { type ContractRouterClient, eventIterator, type } from "@orpc/contract";
 import { int, object } from "zod/v4";
 import { Chat, Message, User } from "../model";
 import { poc } from "./oc";
@@ -77,3 +77,5 @@ export const contract = {
 
    events: poc.output(eventIterator(type<ClientEvent>())),
 };
+
+export type Contract = ContractRouterClient<typeof contract>;
