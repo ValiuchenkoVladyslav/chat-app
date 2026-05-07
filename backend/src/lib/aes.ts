@@ -16,19 +16,26 @@ export function encrypt(plaintext: Uint8Array, key: Uint8Array): Buffer {
    ]);
 }
 
-export function decrypt(encrypted: Uint8Array, key: Uint8Array): Buffer {
-   const decipher = createDecipheriv(
-      "aes-256-gcm",
-      key,
-      encrypted.subarray(0, IV_LEN),
-   );
+export function decrypt(
+   encrypted: Uint8Array,
+   key: Uint8Array,
+): Buffer | Error {
+   try {
+      const decipher = createDecipheriv(
+         "aes-256-gcm",
+         key,
+         encrypted.subarray(0, IV_LEN),
+      );
 
-   decipher.setAuthTag(encrypted.subarray(encrypted.length - AUTH_TAG_LEN));
+      decipher.setAuthTag(encrypted.subarray(encrypted.length - AUTH_TAG_LEN));
 
-   return Buffer.concat([
-      decipher.update(
-         encrypted.subarray(IV_LEN, encrypted.length - AUTH_TAG_LEN),
-      ),
-      decipher.final(),
-   ]);
+      return Buffer.concat([
+         decipher.update(
+            encrypted.subarray(IV_LEN, encrypted.length - AUTH_TAG_LEN),
+         ),
+         decipher.final(),
+      ]);
+   } catch {
+      return new Error("Failed to decrypt");
+   }
 }

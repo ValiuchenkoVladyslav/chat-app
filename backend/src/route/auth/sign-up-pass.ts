@@ -86,6 +86,12 @@ export const signUpPassConfirm = os.auth.signUpPassConfirm.handler(
          env.COOKIE_ENC_KEY,
       );
 
+      if (decrypted instanceof Error) {
+         throw errors.BAD_REQUEST({
+            message: "Invalid claims",
+         });
+      }
+
       const claims: SignUpClaims = JSON.parse(Text.decode(decrypted));
 
       if (claims.securityCode !== input) {
