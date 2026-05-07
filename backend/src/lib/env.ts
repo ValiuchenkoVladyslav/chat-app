@@ -9,7 +9,7 @@ const envSchema = object({
 
    COOKIE_ENC_KEY: hex()
       .transform(Uint8Array.fromHex)
-      .refine((val) => val.length === 32), // chacha key length
+      .refine((val) => val.length === 32), // aes256gcm key length
 
    SMTP_USER: string(),
    SMTP_PASSWORD: string(),

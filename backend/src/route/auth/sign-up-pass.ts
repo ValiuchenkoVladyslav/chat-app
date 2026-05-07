@@ -1,14 +1,14 @@
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
 import { Text } from "@repo/shared/encoding";
 import type { User } from "@repo/shared/model";
+import { decrypt, encrypt } from "~/aes";
 import { Password, Session } from "~/auth";
-import { decrypt, encrypt } from "~/chacha20";
 import { env } from "~/env";
 import { os } from "~/os/http";
 import { emailPassCreds, eq, or, pg, userTbl } from "~/pg";
 import { sendMail } from "~/smtp";
 
-type SignUpClaims = Omit<User.Valid, "id" | "createdAt"> & {
+type SignUpClaims = Pick<User.Valid, "username"> & {
    email: string;
    passwordHash: string;
    securityCode: string;
@@ -50,7 +50,6 @@ export const signUpPass = os.auth.signUpPass.handler(
 
       const signUpClaims: SignUpClaims = {
          username: input.username,
-         pfp: input.pfp,
          email: input.email,
          passwordHash: await Password.hash(input.password),
          securityCode,
@@ -110,7 +109,7 @@ export const signUpPassConfirm = os.auth.signUpPassConfirm.handler(
          .with(insertCreds)
          .insert(userTbl)
          .values({
-            pfp: claims.pfp,
+            pfp: null,
             username: claims.username,
             emailPassCreds: claims.email,
          })
@@ -124,7 +123,7 @@ export const signUpPassConfirm = os.auth.signUpPassConfirm.handler(
       return {
          id: user.id,
          username: claims.username,
-         pfp: claims.pfp,
+         pfp: null,
          createdAt: user.createdAt,
       };
    },

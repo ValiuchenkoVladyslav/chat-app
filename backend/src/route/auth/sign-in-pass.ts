@@ -1,7 +1,7 @@
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
 import { Text } from "@repo/shared/encoding";
+import { decrypt, encrypt } from "~/aes";
 import { Password, Session } from "~/auth";
-import { decrypt, encrypt } from "~/chacha20";
 import { env } from "~/env";
 import { os } from "~/os/http";
 import { emailPassCreds, eq, pg, userTbl } from "~/pg";
