@@ -1,4 +1,5 @@
 import { Session } from "~/auth";
+import { VERSION } from "~/env";
 import { http } from "./handler.http";
 import { ws } from "./handler.ws";
 
@@ -46,4 +47,5 @@ const server = Bun.serve({
    },
 });
 
-console.log("Serving on port", server.port);
+console.log("Current version:", VERSION);
+console.log("Serving on port:", server.port);
