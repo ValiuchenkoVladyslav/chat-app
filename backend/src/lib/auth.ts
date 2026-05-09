@@ -45,16 +45,12 @@ export namespace Session {
       return session.userId as User.Valid["id"];
    }
 
-   const EXPIRES_SECS = 60 * 60 * 24;
+   const EXPIRES_MS = 1000 * 60 * 60 * 24;
 
    export async function create(resHeaders: Headers, userId: User.Valid["id"]) {
       const token = crypto.getRandomValues(new Uint8Array(32));
 
-      const futureInstant = Temporal.Now.instant().add({
-         seconds: EXPIRES_SECS,
-      });
-
-      const expiresAt = new Date(futureInstant.epochMilliseconds);
+      const expiresAt = new Date(Date.now() + EXPIRES_MS);
 
       await pg.insert(sessionTbl).values({
          userId,

@@ -10,13 +10,19 @@ import { redirect } from "~/router";
 
 const WsContext = createContext<SafeClient<Contract> | null>(null);
 
-async function connectWs() {
+export async function connectWs() {
    const websocket = await new Promise<WebSocket | Error>((resolve) => {
+      console.log(import.meta.env.VITE_WS_API);
+
       const ws = new WebSocket(import.meta.env.VITE_WS_API);
 
-      ws.onopen = () => resolve(ws);
-      ws.onclose = () => resolve(new Error("WebSocket connection closed"));
-      ws.onerror = () => resolve(new Error("WebSocket connection failed"));
+      ws.onopen = () => {
+         resolve(ws);
+      };
+
+      ws.onerror = () => {
+         resolve(new Error("WebSocket connection failed"));
+      };
    });
 
    if (websocket instanceof Error) {
@@ -28,9 +34,10 @@ async function connectWs() {
    );
 }
 
-export function WsProvider(props: React.PropsWithChildren) {
-   const client = use(connectWs());
-
+export function WsProvider(
+   props: React.PropsWithChildren<{ ws: ReturnType<typeof connectWs> }>,
+) {
+   const client = use(props.ws);
    if (client instanceof Error) {
       redirect("/auth/sign-in");
    }

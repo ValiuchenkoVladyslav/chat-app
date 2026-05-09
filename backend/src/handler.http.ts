@@ -27,6 +27,7 @@ export const http = new RPCHandler(router, {
    plugins: [
       new CORSPlugin({
          origin: env.FRONTEND_ORIGIN,
+         credentials: true,
       }),
 
       new RequestHeadersPlugin(),

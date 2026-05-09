@@ -4,14 +4,14 @@ services:
   postgres:
     image: docker.io/postgres:18-alpine
     restart: unless-stopped
+
     environment:
       POSTGRES_USER: ${PG_USER}
       POSTGRES_PASSWORD: ${PG_PASSWORD}
       POSTGRES_DB: app_db
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
+
+    ports: [5432:5432]
+    volumes: [postgres_data:/var/lib/postgresql]
 
   scylladb:
     image: docker.io/scylladb/scylla:2026.1
@@ -26,34 +26,34 @@ services:
       --broadcast-rpc-address 127.0.0.1
       --authenticator PasswordAuthenticator
       --authorizer CassandraAuthorizer
+
     environment:
       SCYLLA_LOCAL_DATACENTER: ${SCYLLA_LOCAL_DATACENTER}
-    ports:
-      - "9042:9042"
-      - "9160:9160"
-    volumes:
-      - scylla_data:/var/lib/scylla
+
+    ports: [9042:9042, 9160:9160]
+    volumes: [scylla_data:/var/lib/scylla]
 
   nats:
     image: docker.io/nats:2.14-alpine
     restart: unless-stopped
-    command: ["-js", "-auth", "${NATS_TOKEN}"]
-    ports:
-      - "4222:4222"
-    volumes:
-      - nats_data:/data
+    command: >
+      -js
+      -auth ${NATS_TOKEN}
+
+    ports: [4222:4222]
+    volumes: [nats_data:/data]
 
   mailpit:
     image: docker.io/axllent/mailpit:latest
     restart: unless-stopped
+
     environment:
       MP_SMTP_AUTH_ACCEPT_ANY: "false"
       MP_SMTP_AUTH_ALLOW_INSECURE: "true"
       MP_SMTP_AUTH_USER: ${SMTP_USER}
       MP_SMTP_AUTH_PASS: ${SMTP_PASSWORD}
-    ports:
-      - "1025:1025"
-      - "8025:8025"
+
+    ports: [1025:1025, 8025:8025]
 
 volumes:
   postgres_data:

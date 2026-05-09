@@ -24,7 +24,7 @@ export const signInPass = os.auth.signInPass.handler(
          throw errors.BAD_REQUEST({ message: "Invalid email or password!" });
       }
 
-      const securityCode = crypto.getRandomValues(new Uint8Array(6)).toHex();
+      const securityCode = crypto.getRandomValues(new Uint8Array(4)).toHex();
 
       await sendMail(
          input.email,

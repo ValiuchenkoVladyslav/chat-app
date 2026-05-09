@@ -5,8 +5,10 @@ import { ws } from "./handler.ws";
 
 const server = Bun.serve({
    async fetch(req, server) {
+      console.log("Incoming Request:", req.method, req.url);
+
       // === websocket handshake ===
-      if (new URL(req.url).protocol === "ws:") {
+      if (req.headers.get("upgrade") === "websocket") {
          const session = await Session.get(req.headers);
          if (!session) {
             return new Response(null, { status: 401 });
@@ -25,6 +27,8 @@ const server = Bun.serve({
       if (res.response) {
          return res.response;
       }
+
+      console.log("Unhandled Request:", req.method, req.url);
 
       return new Response(null, { status: 404 });
    },

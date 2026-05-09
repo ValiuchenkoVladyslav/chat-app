@@ -6,6 +6,13 @@ export const http = createSafeClient(
    createORPCClient<Contract>(
       new RPCLink({
          url: import.meta.env.VITE_HTTP_API,
+
+         fetch(req, init) {
+            return globalThis.fetch(req, {
+               ...init,
+               credentials: "include",
+            });
+         },
       }),
    ),
 );

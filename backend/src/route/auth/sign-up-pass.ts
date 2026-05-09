@@ -40,7 +40,7 @@ export const signUpPass = os.auth.signUpPass.handler(
          });
       }
 
-      const securityCode = crypto.getRandomValues(new Uint8Array(6)).toHex();
+      const securityCode = crypto.getRandomValues(new Uint8Array(4)).toHex();
 
       await sendMail(
          input.email,
