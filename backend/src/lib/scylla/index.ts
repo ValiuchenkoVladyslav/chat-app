@@ -1,7 +1,48 @@
 import { Chat, type Group, Message, type User } from "@repo/shared/model";
-import { types as CDTypes, Client, type QueryOptions } from "cassandra-driver";
-
+import {
+   types as CDTypes,
+   Client,
+   type QueryOptions,
+   tracker,
+} from "cassandra-driver";
 import { env } from "~/env";
+
+const requestTracker = new tracker.RequestLogger({
+   logNormalRequests: true,
+   logErroredRequests: true,
+});
+
+function toMillis(latency: number[]) {
+   return latency[0] * 1000 + latency[1] / 1000000;
+}
+
+requestTracker.onSuccess = (
+   host,
+   query,
+   _params,
+   _options,
+   _reqLen,
+   _resLen,
+   latency,
+) => {
+   console.log(
+      `[SCYLLA ${host.address} - ${~~toMillis(latency)}ms] Query: ${query}`,
+   );
+};
+
+requestTracker.onError = (
+   host,
+   query,
+   _params,
+   _options,
+   _reqLen,
+   _resLen,
+   latency,
+) => {
+   console.log(
+      `[SCYLLA ERROR ${host.address} - ${~~toMillis(latency)}ms] Query: ${query}`,
+   );
+};
 
 const client = new Client({
    contactPoints: env.SCYLLA_CONTACT_POINTS,
@@ -13,6 +54,8 @@ const client = new Client({
       username: env.SCYLLA_USERNAME,
       password: env.SCYLLA_PASSWORD,
    },
+
+   requestTracker,
 });
 
 const uuidv1 = CDTypes.TimeUuid;

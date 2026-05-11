@@ -1,6 +1,43 @@
-import { Client } from "cassandra-driver";
+import { Client, tracker } from "cassandra-driver";
 
 const env = process.env as Record<string, string>;
+
+const requestTracker = new tracker.RequestLogger({
+   logNormalRequests: true,
+   logErroredRequests: true,
+});
+
+function toMillis(latency: number[]) {
+   return latency[0] * 1000 + latency[1] / 1000000;
+}
+
+requestTracker.onSuccess = (
+   host,
+   query,
+   _params,
+   _options,
+   _reqLen,
+   _resLen,
+   latency,
+) => {
+   console.log(
+      `[SCYLLA ${host.address} - ${~~toMillis(latency)}ms] Query: ${query}`,
+   );
+};
+
+requestTracker.onError = (
+   host,
+   query,
+   _params,
+   _options,
+   _reqLen,
+   _resLen,
+   latency,
+) => {
+   console.log(
+      `[SCYLLA ERROR ${host.address} - ${~~toMillis(latency)}ms] Query: ${query}`,
+   );
+};
 
 const client = new Client({
    contactPoints: JSON.parse(env.SCYLLA_CONTACT_POINTS),
@@ -10,6 +47,8 @@ const client = new Client({
       username: env.SCYLLA_USERNAME,
       password: env.SCYLLA_PASSWORD,
    },
+
+   requestTracker,
 });
 
 try {
