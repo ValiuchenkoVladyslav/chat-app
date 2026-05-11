@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { connectWs, WsProvider } from "~/api/ws";
 import { Layout, Link } from "~/router";
 import { HomePage } from "./(home)/+page";
@@ -34,10 +34,18 @@ function App() {
 }
 
 export function AppLayout() {
+   const ws = useMemo(connectWs, []);
+
+   useEffect(() => {
+      return () => {
+         ws.then((val) => val instanceof WebSocket && val.close());
+      };
+   }, [ws]);
+
    return (
       <Layout path="/app">
          <Suspense fallback={<span>Loading...</span>}>
-            <WsProvider ws={connectWs()}>
+            <WsProvider ws={ws}>
                <App />
             </WsProvider>
          </Suspense>
