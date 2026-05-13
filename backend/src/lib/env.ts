@@ -29,6 +29,10 @@ const envSchema = object({
 
    NATS_HOST: string(),
    NATS_TOKEN: string(),
+
+   CLICKHOUSE_URL: url(),
+   CLICKHOUSE_USER: string(),
+   CLICKHOUSE_PASSWORD: string(),
 });
 
 export const env = Object.freeze(envSchema.parse(process.env));

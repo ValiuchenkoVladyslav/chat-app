@@ -55,7 +55,19 @@ services:
 
     ports: [1025:1025, 8025:8025]
 
+  clickhouse:
+    image: docker.io/clickhouse/clickhouse-server:latest
+    restart: unless-stopped
+
+    environment:
+      CLICKHOUSE_USER: ${CLICKHOUSE_USER}
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD}
+
+    ports: [8123:8123, 9000:9000]
+    volumes: [clickhouse_data:/var/lib/clickhouse]
+
 volumes:
   postgres_data:
   scylla_data:
   nats_data:
+  clickhouse_data:

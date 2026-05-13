@@ -3,9 +3,9 @@ import { contract } from "@repo/shared/contract/ws";
 
 import { Session } from "~/auth";
 
-export type WSCtx = {
+export interface WSCtx {
    conn: Bun.ServerWebSocket<Headers>;
-};
+}
 
 export const pos = implement(contract)
    .$context<WSCtx>()

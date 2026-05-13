@@ -1,12 +1,12 @@
+import "./instrumentation";
+
 import { Session } from "~/auth";
-import { VERSION } from "~/env";
+import { Log } from "~/clickhouse/observability";
 import { http } from "./handler.http";
 import { ws } from "./handler.ws";
 
-const server = Bun.serve({
+Bun.serve({
    async fetch(req, server) {
-      console.log("Incoming Request:", req.method, req.url);
-
       // === websocket handshake ===
       if (req.headers.get("upgrade") === "websocket") {
          const session = await Session.get(req.headers);
@@ -27,8 +27,6 @@ const server = Bun.serve({
       if (res.response) {
          return res.response;
       }
-
-      console.log("Unhandled Request:", req.method, req.url);
 
       return new Response(null, { status: 404 });
    },
@@ -51,5 +49,4 @@ const server = Bun.serve({
    },
 });
 
-console.log("Current version:", VERSION);
-console.log("Serving on port:", server.port);
+Log.info("Server started");

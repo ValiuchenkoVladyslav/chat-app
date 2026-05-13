@@ -1,6 +1,8 @@
-import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/bun-ws";
+
 import { pos } from "~/os/ws";
+
+import { LoggerPlugin } from "./plugin.logger";
 
 import { createDirect } from "./route/chat/create-direct";
 import { deleteMessage } from "./route/chat/delete-message";
@@ -29,9 +31,5 @@ const router = pos.router({
 });
 
 export const ws = new RPCHandler(router, {
-   interceptors: [
-      onError((err) => {
-         console.error(err);
-      }),
-   ],
+   plugins: [new LoggerPlugin()],
 });

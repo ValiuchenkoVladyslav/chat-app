@@ -1,12 +1,14 @@
-import { onError } from "@orpc/server";
 import { RPCHandler } from "@orpc/server/fetch";
 import {
    CORSPlugin,
    RequestHeadersPlugin,
    ResponseHeadersPlugin,
 } from "@orpc/server/plugins";
+
 import { env } from "~/env";
 import { os } from "~/os/http";
+
+import { LoggerPlugin } from "./plugin.logger";
 
 import { signInPass, signInPassConfirm } from "./route/auth/sign-in-pass";
 import { signOut } from "./route/auth/sign-out";
@@ -32,10 +34,7 @@ export const http = new RPCHandler(router, {
 
       new RequestHeadersPlugin(),
       new ResponseHeadersPlugin(),
-   ],
-   interceptors: [
-      onError((err) => {
-         console.error(err);
-      }),
+
+      new LoggerPlugin(),
    ],
 });
