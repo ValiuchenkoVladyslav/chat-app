@@ -1,18 +1,33 @@
+import { trace } from "@opentelemetry/api";
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
 import type { User } from "@repo/shared/model";
 import { env } from "~/env";
 import { eq, pg, sessionTbl } from "~/pg";
 
 export namespace Password {
+   const tracer = trace.getTracer("argon2");
+
    export async function hash(password: Bun.StringOrBuffer) {
-      return Bun.password.hash(password);
+      return tracer.startActiveSpan("hashPassword", async (span) => {
+         try {
+            return await Bun.password.hash(password);
+         } finally {
+            span.end();
+         }
+      });
    }
 
    export async function verify(
       password: Bun.StringOrBuffer,
       hash: Bun.StringOrBuffer,
    ) {
-      return Bun.password.verify(password, hash);
+      return tracer.startActiveSpan("verifyPassword", async (span) => {
+         try {
+            return await Bun.password.verify(password, hash);
+         } finally {
+            span.end();
+         }
+      });
    }
 }
 
