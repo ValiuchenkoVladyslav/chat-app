@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 import { coerce, email, hex, object, string, url, enum as zEnum } from "zod/v4";
 
 const envSchema = object({
@@ -37,12 +37,7 @@ const envSchema = object({
 
 export const env = Object.freeze(envSchema.parse(process.env));
 
-const VERSION_PATH = join(
-   dirname(new URL(import.meta.url).pathname),
-   "./VERSION",
-);
-
 export const VERSION =
    env.NODE_ENV === "development"
       ? "dev"
-      : readFileSync(VERSION_PATH, "utf-8").trim();
+      : readFileSync(join(import.meta.dir, "./VERSION"), "utf8").trim();
