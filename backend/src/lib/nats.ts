@@ -1,6 +1,7 @@
+import { deserialize, serialize } from "bun:jsc";
 import type { ClientEvent } from "@repo/shared/contract/ws";
 import { Chat, Message, type User } from "@repo/shared/model";
-import { connect, JSONCodec } from "nats";
+import { connect } from "nats";
 import { env } from "~/env";
 
 const nats = await connect({
@@ -8,9 +9,15 @@ const nats = await connect({
    token: env.NATS_TOKEN,
 });
 
-export const jc = JSONCodec();
-
 export namespace publish {
+   const codecOptions = {
+      binaryType: "nodebuffer",
+   } satisfies Parameters<typeof serialize>[1];
+
+   function encode(data: unknown) {
+      return serialize(data, codecOptions);
+   }
+
    /// === direct chat ====
    // should be published to both creator and interlocutor because creator may be connected with 2 devices at same time
    export function newDirectChat(
@@ -18,24 +25,24 @@ export namespace publish {
       peer2: User.Valid["id"],
       chat: Chat.Valid,
    ) {
-      nats.publish(`chat.direct.${peer1}`, jc.encode(chat));
-      nats.publish(`chat.direct.${peer2}`, jc.encode(chat));
+      nats.publish(`chat.direct.${peer1}`, encode(chat));
+      nats.publish(`chat.direct.${peer2}`, encode(chat));
    }
 
    /// === message ===
    export function newMsg(msg: Message.Valid) {
-      nats.publish(`chat.${msg.chatId}.history.new`, jc.encode(msg));
+      nats.publish(`chat.${msg.chatId}.history.new`, encode(msg));
    }
 
    export function editMsg(msg: Omit<Message.Valid, "authorId">) {
-      nats.publish(`chat.${msg.chatId}.history.edit`, jc.encode(msg));
+      nats.publish(`chat.${msg.chatId}.history.edit`, encode(msg));
    }
 
    export function delMsg(
       id: Message.Valid["id"],
       chatId: Message.Valid["chatId"],
    ) {
-      nats.publish(`chat.${chatId}.history.delete`, jc.encode(id));
+      nats.publish(`chat.${chatId}.history.delete`, encode(id));
    }
 }
 
@@ -66,7 +73,7 @@ export namespace subscribe {
 
             nexts[idx] = iters[idx].next().then((res) => [idx, res]);
 
-            const data = jc.decode(result.value.data);
+            const data = deserialize(result.value.data);
 
             // zod parsing single event should not fail all other
             try {

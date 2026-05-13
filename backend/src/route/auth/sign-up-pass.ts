@@ -1,5 +1,5 @@
+import { deserialize, serialize } from "bun:jsc";
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
-import { Text } from "@repo/shared/encoding";
 import type { User } from "@repo/shared/model";
 import { decrypt, encrypt } from "~/aes";
 import { Password, Session } from "~/auth";
@@ -48,15 +48,16 @@ export const signUpPass = os.auth.signUpPass.handler(
          `<p>Your security code is <b>${securityCode}</b>.</p>`,
       );
 
-      const signUpClaims: SignUpClaims = {
-         username: input.username,
-         email: input.email,
-         passwordHash: await Password.hash(input.password),
-         securityCode,
-      };
-
       const encClaims = encrypt(
-         Text.encode(JSON.stringify(signUpClaims)),
+         serialize(
+            {
+               username: input.username,
+               email: input.email,
+               passwordHash: await Password.hash(input.password),
+               securityCode,
+            } satisfies SignUpClaims,
+            { binaryType: "nodebuffer" },
+         ),
          env.COOKIE_ENC_KEY,
       );
 
@@ -92,7 +93,7 @@ export const signUpPassConfirm = os.auth.signUpPassConfirm.handler(
          });
       }
 
-      const claims: SignUpClaims = JSON.parse(Text.decode(decrypted));
+      const claims: SignUpClaims = deserialize(decrypted);
 
       if (claims.securityCode !== input) {
          throw errors.BAD_REQUEST({
