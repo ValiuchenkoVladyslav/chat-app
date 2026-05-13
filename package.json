@@ -5,7 +5,7 @@
    "workspaces": [
       "./backend",
       "./frontend",
-      "./shared"
+      "./package/*"
    ],
    "scripts": {
       "dev": "bun run --filter='*' dev",

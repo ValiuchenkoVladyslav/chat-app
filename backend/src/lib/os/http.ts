@@ -3,7 +3,7 @@ import type {
    RequestHeadersPluginContext,
    ResponseHeadersPluginContext,
 } from "@orpc/server/plugins";
-import { contract } from "@repo/shared/contract/http";
+import { contract } from "@repo/contract/router/http";
 
 import { Session } from "~/auth";
 

@@ -1,6 +1,6 @@
 import { trace } from "@opentelemetry/api";
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
-import type { User } from "@repo/shared/model";
+import type { User } from "@repo/contract/model";
 import { env } from "~/env";
 import { eq, pg, sessionTbl } from "~/pg";
 

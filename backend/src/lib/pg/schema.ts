@@ -1,4 +1,4 @@
-import type { User } from "@repo/shared/model";
+import type { User } from "@repo/contract/model";
 import { isNotNull, or } from "drizzle-orm";
 import {
    check,

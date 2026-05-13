@@ -1,13 +1,12 @@
 {
-   "name": "@repo/shared",
+   "name": "@repo/contract",
    "type": "module",
    "private": true,
    "sideEffects": false,
    "exports": {
       "./model": "./src/model.ts",
-      "./contract/http": "./src/contract/http.ts",
-      "./contract/ws": "./src/contract/ws.ts",
-      "./encoding": "./src/encoding.ts"
+      "./router/http": "./src/router/http.ts",
+      "./router/ws": "./src/router/ws.ts"
    },
    "dependencies": {
       "@orpc/contract": "^1.14.1",

@@ -1,5 +1,5 @@
 import { implement } from "@orpc/server";
-import { contract } from "@repo/shared/contract/ws";
+import { contract } from "@repo/contract/router/ws";
 
 import { Session } from "~/auth";
 

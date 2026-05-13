@@ -1,6 +1,6 @@
 import { deserialize, serialize } from "bun:jsc";
 import { deleteCookie, getCookie, setCookie } from "@orpc/server/helpers";
-import type { User } from "@repo/shared/model";
+import type { User } from "@repo/contract/model";
 import { decrypt, encrypt } from "~/aes";
 import { Password, Session } from "~/auth";
 import { env } from "~/env";

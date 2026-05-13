@@ -1,6 +1,6 @@
 import { createORPCClient, createSafeClient } from "@orpc/client";
 import { RPCLink } from "@orpc/client/fetch";
-import type { Contract } from "@repo/shared/contract/http";
+import type { Contract } from "@repo/contract/router/http";
 
 export const http = createSafeClient(
    createORPCClient<Contract>(

@@ -4,7 +4,7 @@ import {
    type SafeClient,
 } from "@orpc/client";
 import { RPCLink } from "@orpc/client/websocket";
-import type { Contract } from "@repo/shared/contract/ws";
+import type { Contract } from "@repo/contract/router/ws";
 import { createContext, use } from "react";
 import { redirect } from "~/router";
 

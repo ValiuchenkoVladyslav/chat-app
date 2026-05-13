@@ -1,4 +1,4 @@
-import { Chat, type Group, Message, type User } from "@repo/shared/model";
+import { Chat, type Group, Message, type User } from "@repo/contract/model";
 import { client, PREPARE, PREPARE_LOGGED, uuidv1 } from "~/scylla/client";
 
 export namespace ChatRepo {

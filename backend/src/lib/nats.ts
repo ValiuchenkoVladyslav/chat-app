@@ -1,6 +1,6 @@
 import { deserialize, serialize } from "bun:jsc";
-import type { ClientEvent } from "@repo/shared/contract/ws";
-import { Chat, Message, type User } from "@repo/shared/model";
+import { Chat, Message, type User } from "@repo/contract/model";
+import type { ClientEvent } from "@repo/contract/router/ws";
 import { connect } from "nats";
 import { env } from "~/env";
 
