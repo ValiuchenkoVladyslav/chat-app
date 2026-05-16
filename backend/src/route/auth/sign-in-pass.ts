@@ -4,7 +4,7 @@ import { decrypt, encrypt } from "~/aes";
 import { Password, Session } from "~/auth";
 import { env } from "~/env";
 import { os } from "~/os/http";
-import { emailPassCreds, eq, pg, userTbl } from "~/pg";
+import { emailPassCreds, eq, pg, userTbl } from "~/postgres";
 import { sendMail } from "~/smtp";
 
 type SignInClaims = {

@@ -1,5 +1,5 @@
 import { pos } from "~/os/ws";
-import { eq, pg, userTbl } from "~/pg";
+import { eq, pg, userTbl } from "~/postgres";
 
 export const me = pos.user.me.handler(async ({ context }) => {
    const [user] = await pg

@@ -1,6 +1,6 @@
 import { publish } from "~/nats";
 import { pos } from "~/os/ws";
-import { eq, pg, userTbl } from "~/pg";
+import { eq, pg, userTbl } from "~/postgres";
 import { ChatRepo } from "~/scylla";
 
 export const createDirect = pos.chat.createDirect.handler(

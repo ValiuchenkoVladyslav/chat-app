@@ -5,8 +5,8 @@ if (!process.env.PG_URL) {
 }
 
 export default defineConfig({
-   out: "./migration/pg",
-   schema: "./src/lib/pg/schema.ts",
+   out: "./migration",
+   schema: "./src/schema.ts",
    dialect: "postgresql",
    dbCredentials: {
       url: process.env.PG_URL,

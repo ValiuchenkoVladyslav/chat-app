@@ -1,0 +1,396 @@
+{
+   "id": "270e5382-87cd-4b98-94ba-0364e0885c64",
+   "prevIds": ["33c0c42a-4c0b-4af8-a7c9-bc4263284322"],
+   "version": "8",
+   "dialect": "postgres",
+   "ddl": [
+      {
+         "isRlsEnabled": false,
+         "name": "EmailPassCredentials",
+         "schema": "public",
+         "entityType": "tables"
+      },
+      {
+         "columns": ["email"],
+         "nameExplicit": false,
+         "name": "EmailPassCredentials_pkey",
+         "schema": "public",
+         "table": "EmailPassCredentials",
+         "entityType": "pks"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "email",
+         "schema": "public",
+         "table": "EmailPassCredentials",
+         "entityType": "columns"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "passwordHash",
+         "schema": "public",
+         "table": "EmailPassCredentials",
+         "entityType": "columns"
+      },
+      {
+         "type": "timestamp",
+         "typeSchema": null,
+         "notNull": false,
+         "dimensions": 0,
+         "default": "now()",
+         "generated": null,
+         "identity": null,
+         "name": "createdAt",
+         "schema": "public",
+         "table": "EmailPassCredentials",
+         "entityType": "columns"
+      },
+      {
+         "isRlsEnabled": false,
+         "name": "GoogleOAuthCredentials",
+         "schema": "public",
+         "entityType": "tables"
+      },
+      {
+         "columns": ["email"],
+         "nameExplicit": false,
+         "name": "GoogleOAuthCredentials_pkey",
+         "schema": "public",
+         "table": "GoogleOAuthCredentials",
+         "entityType": "pks"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "email",
+         "schema": "public",
+         "table": "GoogleOAuthCredentials",
+         "entityType": "columns"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "googleId",
+         "schema": "public",
+         "table": "GoogleOAuthCredentials",
+         "entityType": "columns"
+      },
+      {
+         "type": "timestamp",
+         "typeSchema": null,
+         "notNull": false,
+         "dimensions": 0,
+         "default": "now()",
+         "generated": null,
+         "identity": null,
+         "name": "createdAt",
+         "schema": "public",
+         "table": "GoogleOAuthCredentials",
+         "entityType": "columns"
+      },
+      {
+         "nameExplicit": false,
+         "columns": ["googleId"],
+         "nullsNotDistinct": false,
+         "name": "GoogleOAuthCredentials_googleId_unique",
+         "schema": "public",
+         "table": "GoogleOAuthCredentials",
+         "entityType": "uniques"
+      },
+      {
+         "isRlsEnabled": false,
+         "name": "Session",
+         "schema": "public",
+         "entityType": "tables"
+      },
+      {
+         "columns": ["tokenHash"],
+         "nameExplicit": false,
+         "name": "Session_pkey",
+         "schema": "public",
+         "table": "Session",
+         "entityType": "pks"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "tokenHash",
+         "schema": "public",
+         "table": "Session",
+         "entityType": "columns"
+      },
+      {
+         "type": "timestamp",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "expiresAt",
+         "schema": "public",
+         "table": "Session",
+         "entityType": "columns"
+      },
+      {
+         "type": "integer",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "userId",
+         "schema": "public",
+         "table": "Session",
+         "entityType": "columns"
+      },
+      {
+         "nameExplicit": true,
+         "columns": [
+            {
+               "value": "expiresAt",
+               "isExpression": false,
+               "asc": true,
+               "nullsFirst": false,
+               "opclass": null
+            }
+         ],
+         "isUnique": false,
+         "where": null,
+         "with": "",
+         "method": "btree",
+         "concurrently": false,
+         "name": "ExpiresAtIdx",
+         "schema": "public",
+         "table": "Session",
+         "entityType": "indexes"
+      },
+      {
+         "nameExplicit": false,
+         "columns": ["userId"],
+         "schemaTo": "public",
+         "tableTo": "User",
+         "columnsTo": ["id"],
+         "onUpdate": "NO ACTION",
+         "onDelete": "CASCADE",
+         "name": "Session_userId_User_id_fk",
+         "schema": "public",
+         "table": "Session",
+         "entityType": "fks"
+      },
+      {
+         "isRlsEnabled": false,
+         "name": "User",
+         "schema": "public",
+         "entityType": "tables"
+      },
+      {
+         "columns": ["id"],
+         "nameExplicit": false,
+         "name": "User_pkey",
+         "schema": "public",
+         "table": "User",
+         "entityType": "pks"
+      },
+      {
+         "type": "integer",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": {
+            "name": "User_id_seq",
+            "type": "always",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "increment": "1",
+            "cache": 1,
+            "cycle": false
+         },
+         "name": "id",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "timestamp",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": "now()",
+         "generated": null,
+         "identity": null,
+         "name": "createdAt",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": false,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "emailPassCreds",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": false,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "googleOAuthCreds",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "username",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "uuid",
+         "typeSchema": null,
+         "notNull": false,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "pfp",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "nameExplicit": false,
+         "columns": ["username"],
+         "nullsNotDistinct": false,
+         "name": "User_username_unique",
+         "schema": "public",
+         "table": "User",
+         "entityType": "uniques"
+      },
+      {
+         "value": "(\"User\".\"emailPassCreds\" is not null or \"User\".\"googleOAuthCreds\" is not null)",
+         "name": "AuthCredentialsCheck",
+         "schema": "public",
+         "table": "User",
+         "entityType": "checks"
+      },
+      {
+         "nameExplicit": true,
+         "columns": [
+            {
+               "value": "emailPassCreds",
+               "isExpression": false,
+               "asc": true,
+               "nullsFirst": false,
+               "opclass": null
+            }
+         ],
+         "isUnique": false,
+         "where": null,
+         "with": "",
+         "method": "btree",
+         "concurrently": false,
+         "name": "EmailIdx",
+         "schema": "public",
+         "table": "User",
+         "entityType": "indexes"
+      },
+      {
+         "nameExplicit": true,
+         "columns": [
+            {
+               "value": "googleOAuthCreds",
+               "isExpression": false,
+               "asc": true,
+               "nullsFirst": false,
+               "opclass": null
+            }
+         ],
+         "isUnique": false,
+         "where": null,
+         "with": "",
+         "method": "btree",
+         "concurrently": false,
+         "name": "GoogleEmailIdx",
+         "schema": "public",
+         "table": "User",
+         "entityType": "indexes"
+      },
+      {
+         "nameExplicit": false,
+         "columns": ["emailPassCreds"],
+         "schemaTo": "public",
+         "tableTo": "EmailPassCredentials",
+         "columnsTo": ["email"],
+         "onUpdate": "NO ACTION",
+         "onDelete": "SET NULL",
+         "name": "User_emailPassCreds_EmailPassCredentials_email_fk",
+         "schema": "public",
+         "table": "User",
+         "entityType": "fks"
+      },
+      {
+         "nameExplicit": false,
+         "columns": ["googleOAuthCreds"],
+         "schemaTo": "public",
+         "tableTo": "GoogleOAuthCredentials",
+         "columnsTo": ["email"],
+         "onUpdate": "NO ACTION",
+         "onDelete": "SET NULL",
+         "name": "User_googleOAuthCreds_GoogleOAuthCredentials_email_fk",
+         "schema": "public",
+         "table": "User",
+         "entityType": "fks"
+      }
+   ],
+   "renames": []
+}

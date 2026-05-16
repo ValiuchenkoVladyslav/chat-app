@@ -1,5 +1,5 @@
 import { pos } from "~/os/ws";
-import { eq, pg, userTbl } from "~/pg";
+import { eq, pg, userTbl } from "~/postgres";
 
 export const find = pos.user.find.handler(async ({ input }) => {
    const res = await pg

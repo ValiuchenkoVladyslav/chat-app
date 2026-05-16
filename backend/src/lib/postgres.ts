@@ -6,5 +6,5 @@ export const pg = drizzle(env.PG_URL);
 
 instrumentDrizzleClient(pg);
 
+export * from "@repo/postgres";
 export * from "drizzle-orm/sql";
-export * from "~/pg/schema";

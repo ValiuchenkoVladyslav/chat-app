@@ -6,9 +6,6 @@
       "dev": "bun run --hot src/main.ts",
       "build": "tsc && bun build --compile --bytecode --format=esm --production --target=bun --drop=console.debug --sourcemap=external --outfile=./dist/main ./src/main.ts && git rev-parse HEAD:backend > ./dist/VERSION",
       "start": "bun run dist/main.js",
-      "pg:gen": "drizzle-kit generate",
-      "pg:push": "drizzle-kit push",
-      "pg:migrate": "drizzle-kit migrate",
       "scylla:migrate": "bun ./migration/scylla.ts",
       "ch:migrate": "bun ./migration/clickhouse.ts"
    },
@@ -25,6 +22,7 @@
       "@orpc/otel": "^1.14.2",
       "@orpc/server": "^1.14.1",
       "@repo/contract": "workspace:",
+      "@repo/postgres": "workspace:",
       "cassandra-driver": "^4.9.0",
       "drizzle-orm": "^1.0.0-beta.22",
       "nats": "^2.29.3",
@@ -33,7 +31,6 @@
    },
    "devDependencies": {
       "@types/nodemailer": "^8.0.0",
-      "bun-types": "^1.3.13",
-      "drizzle-kit": "^1.0.0-beta.22"
+      "bun-types": "^1.3.14"
    }
 }

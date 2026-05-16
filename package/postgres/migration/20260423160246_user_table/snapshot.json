@@ -1,0 +1,97 @@
+{
+   "id": "96f423ec-4380-4c03-9925-b80585b6fb07",
+   "prevIds": ["00000000-0000-0000-0000-000000000000"],
+   "version": "8",
+   "dialect": "postgres",
+   "ddl": [
+      {
+         "isRlsEnabled": false,
+         "name": "User",
+         "schema": "public",
+         "entityType": "tables"
+      },
+      {
+         "columns": ["id"],
+         "nameExplicit": false,
+         "name": "User_pkey",
+         "schema": "public",
+         "table": "User",
+         "entityType": "pks"
+      },
+      {
+         "type": "integer",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": {
+            "name": "User_id_seq",
+            "type": "always",
+            "startWith": "1",
+            "minValue": "1",
+            "maxValue": "2147483647",
+            "increment": "1",
+            "cache": 1,
+            "cycle": false
+         },
+         "name": "id",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "timestamp",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": "now()",
+         "generated": null,
+         "identity": null,
+         "name": "createdAt",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "jsonb",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "credentials",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "text",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "username",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      },
+      {
+         "type": "uuid",
+         "typeSchema": null,
+         "notNull": true,
+         "dimensions": 0,
+         "default": null,
+         "generated": null,
+         "identity": null,
+         "name": "pfp",
+         "schema": "public",
+         "table": "User",
+         "entityType": "columns"
+      }
+   ],
+   "renames": []
+}
