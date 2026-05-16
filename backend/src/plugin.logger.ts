@@ -3,7 +3,7 @@ import type {
    StandardHandlerOptions,
    StandardHandlerPlugin,
 } from "@orpc/server/standard";
-import { Log } from "~/clickhouse/observability";
+import { Log } from "~/logger";
 
 export class LoggerPlugin implements StandardHandlerPlugin<object> {
    init(options: StandardHandlerOptions<object>) {

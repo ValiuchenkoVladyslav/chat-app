@@ -37,6 +37,8 @@ const envSchema = object({
 
 export const env = Object.freeze(envSchema.parse(process.env));
 
+export const SERVICE_NAME = "chat-backend";
+
 export const VERSION =
    env.NODE_ENV === "development"
       ? "dev"

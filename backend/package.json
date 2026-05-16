@@ -6,8 +6,7 @@
       "dev": "bun run --hot src/main.ts",
       "build": "tsc && bun build --compile --bytecode --format=esm --production --target=bun --drop=console.debug --sourcemap=external --outfile=./dist/main ./src/main.ts && git rev-parse HEAD:backend > ./dist/VERSION",
       "start": "bun run dist/main.js",
-      "scylla:migrate": "bun ./migration/scylla.ts",
-      "ch:migrate": "bun ./migration/clickhouse.ts"
+      "migrate": "bun ./migration/scylla.ts"
    },
    "dependencies": {
       "@clickhouse/client": "^1.18.4",
@@ -16,11 +15,11 @@
       "@opentelemetry/context-async-hooks": "^2.7.1",
       "@opentelemetry/core": "^2.7.1",
       "@opentelemetry/instrumentation": "^0.218.0",
-      "@opentelemetry/resources": "^2.7.1",
       "@opentelemetry/sdk-trace-base": "^2.7.1",
       "@opentelemetry/semantic-conventions": "^1.40.0",
       "@orpc/otel": "^1.14.2",
       "@orpc/server": "^1.14.1",
+      "@repo/clickhouse": "workspace:",
       "@repo/contract": "workspace:",
       "@repo/postgres": "workspace:",
       "cassandra-driver": "^4.9.0",

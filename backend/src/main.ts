@@ -1,7 +1,7 @@
 import "./instrumentation";
 
 import { Session } from "~/auth";
-import { Log } from "~/clickhouse/observability";
+import { Log } from "~/logger";
 import { http } from "./handler.http";
 import { ws } from "./handler.ws";
 
