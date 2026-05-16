@@ -1,7 +1,7 @@
 import { deserialize, serialize } from "bun:jsc";
+import { connect } from "@nats-io/transport-node";
 import { Chat, Message, type User } from "@repo/contract/model";
 import type { ClientEvent } from "@repo/contract/router/ws";
-import { connect } from "nats";
 import { env } from "~/env";
 
 const nats = await connect({
