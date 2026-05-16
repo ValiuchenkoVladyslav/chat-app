@@ -5,8 +5,11 @@ import { connect } from "nats";
 import { env } from "~/env";
 
 const nats = await connect({
-   servers: [env.NATS_HOST],
+   servers: env.NATS_HOSTS,
    token: env.NATS_TOKEN,
+
+   // TODO: avoid roundtripping
+   // noEcho: true,
 });
 
 export namespace publish {

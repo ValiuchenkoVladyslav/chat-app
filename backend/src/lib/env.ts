@@ -27,7 +27,9 @@ const envSchema = object({
       .transform((str) => JSON.parse(str))
       .pipe(string().array()),
 
-   NATS_HOST: string(),
+   NATS_HOSTS: string()
+      .transform((str) => JSON.parse(str))
+      .pipe(string().array()),
    NATS_TOKEN: string(),
 
    CLICKHOUSE_URL: url(),
