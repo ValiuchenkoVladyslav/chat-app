@@ -5,7 +5,7 @@
    "scripts": {
       "dev": "bun run --hot src/main.ts",
       "build": "tsc && bun build --compile --bytecode --format=esm --production --target=bun --drop=console.debug --sourcemap=external --outfile=./dist/main ./src/main.ts && git rev-parse HEAD:backend > ./dist/VERSION",
-      "start": "bun run dist/main.js",
+      "start": "./dist/main",
       "migrate": "bun ./migration/scylla.ts"
    },
    "dependencies": {
