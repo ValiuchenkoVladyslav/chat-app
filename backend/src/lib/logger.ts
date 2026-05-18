@@ -11,6 +11,10 @@ export namespace Log {
 
       console.info(
          `${timestamp} [${VERSION}]${traceId ? ` (${traceId})` : ""} INFO: ${message}`,
+         styleText(
+            "gray",
+            new Error().stack?.replace("Error", "") ?? "UNKNOWN STACK",
+         ),
       );
 
       return observability.writeLog("INFO", timestamp, message, traceId);
@@ -25,6 +29,10 @@ export namespace Log {
             "yellow",
             `${timestamp} [${VERSION}]${traceId ? ` (${traceId})` : ""} WARN: ${message}`,
          ),
+         styleText(
+            "gray",
+            new Error().stack?.replace("Error", "") ?? "UNKNOWN STACK",
+         ),
       );
 
       return observability.writeLog("WARNING", timestamp, message, traceId);
@@ -38,6 +46,10 @@ export namespace Log {
          styleText(
             "red",
             `${timestamp} [${VERSION}]${traceId ? ` (${traceId})` : ""} ERROR: ${message}`,
+         ),
+         styleText(
+            "gray",
+            new Error().stack?.replace("Error", "") ?? "UNKNOWN STACK",
          ),
       );
 

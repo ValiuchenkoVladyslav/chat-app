@@ -83,17 +83,13 @@ export namespace subscribe {
          const sub = nats.subscribe(subject, {
             callback(err, msg) {
                if (err) {
-                  Log.error(
-                     `[subscribe.forUser] NATS error for topic ${subject}: ${err.message}`,
-                  );
+                  Log.error(`NATS error for topic ${subject}: ${err.message}`);
                   return;
                }
 
                const kind = subjectToKind(msg.subject);
                if (!kind) {
-                  Log.warn(
-                     `[subscribe.forUser] Received message for unknown topic ${subject}`,
-                  );
+                  Log.warn(`Received message for unknown topic ${subject}`);
                   return;
                }
 
@@ -130,6 +126,8 @@ export namespace subscribe {
             yield evt;
          }
       } finally {
+         console.trace("Unsubscribing from NATS subjects for user:", id);
+
          for (const sub of subs) {
             sub.unsubscribe();
          }
