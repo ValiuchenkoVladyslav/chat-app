@@ -1,15 +1,14 @@
 import { deserialize, serialize } from "bun:jsc";
-import { connect } from "@nats-io/transport-node";
-import { Chat, Message, type User } from "@repo/contract/model";
+import { EventEmitter, on } from "node:events";
+import { connect, type Subscription } from "@nats-io/transport-node";
+import type { Chat, Message, User } from "@repo/contract/model";
 import type { ClientEvent } from "@repo/contract/router/ws";
 import { env } from "~/env";
+import { Log } from "~/logger";
 
 const nats = await connect({
    servers: env.NATS_HOSTS,
    token: env.NATS_TOKEN,
-
-   // TODO: avoid roundtripping
-   // noEcho: true,
 });
 
 export namespace publish {
@@ -50,77 +49,81 @@ export namespace publish {
 }
 
 export namespace subscribe {
-   const editMsgSchema = Message.schema.omit({ authorId: true });
+   type ClientEventMap = {
+      evt: [ClientEvent];
+   };
+
+   function subjectToKind(subject: string): ClientEvent["kind"] | null {
+      if (subject.startsWith("chat.direct.")) {
+         return "NewDirectChat";
+      } else if (subject.endsWith(".history.new")) {
+         return "NewMessage";
+      } else if (subject.endsWith(".history.edit")) {
+         return "EditMessage";
+      } else if (subject.endsWith(".history.delete")) {
+         return "DeleteMessage";
+      }
+
+      return null;
+   }
 
    export async function* forUser(
       id: User.Valid["id"],
       chats: Chat.Valid["id"][],
+      signal: AbortSignal,
    ): AsyncGenerator<ClientEvent, void, unknown> {
-      const subs = [
-         nats.subscribe(`chat.direct.${id}`),
-         ...chats.map((id) => nats.subscribe(`chat.${id}.history.*`)),
-      ];
+      const subs: Subscription[] = [];
+      const emitter = new EventEmitter<ClientEventMap>();
 
-      const iters = subs.map((sub) => sub[Symbol.asyncIterator]());
-      const nexts = iters.map((it, idx) =>
-         it.next().then((res) => [idx, res] as const),
-      );
+      function subscribe(subject: string) {
+         const sub = nats.subscribe(subject, {
+            callback(err, msg) {
+               if (err) {
+                  Log.error(
+                     `[subscribe.forUser] NATS error for topic ${subject}: ${err.message}`,
+                  );
+                  return;
+               }
+
+               const kind = subjectToKind(msg.subject);
+               if (!kind) {
+                  Log.warn(
+                     `[subscribe.forUser] Received message for unknown topic ${subject}`,
+                  );
+                  return;
+               }
+
+               emitter.emit("evt", {
+                  kind,
+                  data: deserialize(msg.data),
+               });
+            },
+         });
+
+         subs.push(sub);
+      }
+
+      for (const subject of [
+         `chat.direct.${id}`,
+         ...chats.map((id) => `chat.${id}.history.*`),
+      ]) {
+         subscribe(subject);
+      }
+
+      const stream = on(emitter, "evt" satisfies keyof ClientEventMap, {
+         signal,
+      }) as NodeJS.AsyncIterator<ClientEventMap["evt"]>;
 
       try {
-         while (true) {
-            const [idx, result] = await Promise.race(nexts);
+         for await (const [evt] of stream) {
+            // subscribe to new chat history when new direct chat is created
+            if (evt.kind === "NewDirectChat") {
+               const newTopic = `chat.${evt.data.id}.history.*`;
 
-            if (result.done) {
-               return;
+               subscribe(newTopic);
             }
 
-            nexts[idx] = iters[idx].next().then((res) => [idx, res]);
-
-            const data = deserialize(result.value.data);
-
-            // zod parsing single event should not fail all other
-            try {
-               if (result.value.subject.startsWith("chat.direct.")) {
-                  const parsed = Chat.schema.parse(data);
-
-                  // if new chat was created with this user, we should subscribe to it's history
-                  const subIter = nats
-                     .subscribe(`chat.${parsed.id}.history.*`)
-                     [Symbol.asyncIterator]();
-                  const currLen = nexts.length;
-
-                  iters.push(subIter);
-                  nexts.push(subIter.next().then((res) => [currLen, res]));
-
-                  yield { kind: "NewDirectChat", data: parsed };
-               } else if (result.value.subject.endsWith(".history.new")) {
-                  yield {
-                     kind: "NewMessage",
-                     data: Message.schema.parse(data),
-                  };
-               } else if (result.value.subject.endsWith(".history.edit")) {
-                  yield {
-                     kind: "EditMessage",
-                     data: editMsgSchema.parse(data),
-                  };
-               } else if (result.value.subject.endsWith(".history.delete")) {
-                  yield {
-                     kind: "DeleteMessage",
-                     data: Message.schema.shape.id.parse(data),
-                  };
-               } else {
-                  console.error(
-                     "[subscribe.merge] Received unhandled event",
-                     result.value.subject,
-                  );
-               }
-            } catch {
-               console.error(
-                  "[subscribe.merge] Failed to parse event",
-                  result.value.subject,
-                  data,
-               );
-            }
+            yield evt;
          }
       } finally {
          for (const sub of subs) {
