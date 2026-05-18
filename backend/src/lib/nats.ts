@@ -53,15 +53,19 @@ export namespace subscribe {
       evt: [ClientEvent];
    };
 
+   // forces exhaustive checks
+   const matchers: Record<ClientEvent["kind"], (s: string) => boolean> = {
+      NewDirectChat: (s) => s.startsWith("chat.direct."),
+      NewMessage: (s) => s.endsWith(".history.new"),
+      EditMessage: (s) => s.endsWith(".history.edit"),
+      DeleteMessage: (s) => s.endsWith(".history.delete"),
+   };
+
    function subjectToKind(subject: string): ClientEvent["kind"] | null {
-      if (subject.startsWith("chat.direct.")) {
-         return "NewDirectChat";
-      } else if (subject.endsWith(".history.new")) {
-         return "NewMessage";
-      } else if (subject.endsWith(".history.edit")) {
-         return "EditMessage";
-      } else if (subject.endsWith(".history.delete")) {
-         return "DeleteMessage";
+      for (const kind in matchers) {
+         if (matchers[kind as ClientEvent["kind"]](subject)) {
+            return kind as ClientEvent["kind"];
+         }
       }
 
       return null;
