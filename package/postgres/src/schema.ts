@@ -1,10 +1,12 @@
 import type { User } from "@repo/contract/model";
 import { isNotNull, or } from "drizzle-orm";
 import {
+   boolean,
    check,
    index,
    integer,
    pgTable,
+   primaryKey,
    text,
    timestamp,
    uuid,
@@ -70,4 +72,15 @@ export const sessionTbl = pgTable(
          .references(() => userTbl.id, { onDelete: "cascade" }),
    },
    (tbl) => [index("ExpiresAtIdx").on(tbl.expiresAt)],
+);
+
+export const permissionsTbl = pgTable(
+   "Permissions",
+   {
+      userId: integer()
+         .notNull()
+         .references(() => userTbl.id, { onDelete: "cascade" }),
+      dashboard: boolean().notNull().default(false),
+   },
+   (tbl) => [primaryKey({ columns: [tbl.userId] })],
 );
