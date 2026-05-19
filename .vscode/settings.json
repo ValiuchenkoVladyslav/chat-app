@@ -1,7 +1,9 @@
 {
    "files.exclude": {
       "**/node_modules/": true,
-      "**/dist/": true
+      "**/dist/": true,
+      "**/.next/": true,
+      "**/next-env.d.ts": true
    },
 
    "json.schemas": [

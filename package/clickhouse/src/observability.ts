@@ -4,6 +4,73 @@ import { toCHDate } from "./util";
 
 export type LogKind = "INFO" | "WARNING" | "UNEXPECTED_ERROR";
 
+export type LogRow = {
+   timestamp: string;
+
+   service_name: string;
+   service_version: string;
+
+   kind: LogKind;
+
+   message: string | null;
+
+   trace_id: string | null;
+};
+
+export type SpanKind =
+   | "INTERNAL"
+   | "SERVER"
+   | "CLIENT"
+   | "PRODUCER"
+   | "CONSUMER";
+
+export type TraceStatusCode = "UNSET" | "OK" | "ERROR";
+
+export type TraceEvent = {
+   name: string;
+   timestamp: string;
+   attributes: Record<string, string>;
+};
+
+export type TraceRow = {
+   timestamp: string;
+
+   trace_id: string;
+   span_id: string;
+   parent_span_id: string | null;
+
+   service_name: string;
+   service_version: string;
+
+   span_name: string;
+
+   span_kind: SpanKind;
+
+   status_code: TraceStatusCode;
+   status_message: string | null;
+
+   duration_ns: number;
+
+   attributes: Record<string, string>;
+
+   events: TraceEvent[];
+};
+
+const LOG_KIND_PRIORITY: Record<LogKind, number> = {
+   INFO: 0,
+   WARNING: 1,
+   UNEXPECTED_ERROR: 2,
+};
+
+export type LogBucketSize = "hour" | "day" | "week";
+
+export type LogBucket = {
+   bucket: string;
+   timeLabel: string;
+   warningsCount: number;
+   errorsCount: number;
+};
+
 export class Observability {
    constructor(
       private ch: ClickHouseClient,
@@ -27,7 +94,7 @@ export class Observability {
                kind,
                message: message ?? null,
                trace_id: traceId ?? null,
-            },
+            } satisfies LogRow,
          ],
          format: "JSONEachRow",
       });
@@ -51,10 +118,10 @@ export class Observability {
             service_version: this.serviceVersion,
 
             span_name: span.name,
-            span_kind: span.kind,
+            span_kind: span.kind as unknown as SpanKind,
             span_id: ctx.spanId,
 
-            status_code: span.status.code,
+            status_code: span.status.code as unknown as TraceStatusCode,
             status_message: span.status.message ?? null,
 
             duration_ns:
@@ -72,8 +139,9 @@ export class Observability {
                      Math.floor(event.time[0] * 1e3 + event.time[1] / 1e6),
                   ),
                ),
+               attributes: {},
             })),
-         };
+         } satisfies TraceRow;
       });
 
       return this.ch.insert({
@@ -81,5 +149,67 @@ export class Observability {
          values,
          format: "JSONEachRow",
       });
+   }
+
+   async getRecentLogs(
+      service: string,
+      minKind: LogKind = "INFO",
+      limit = 100,
+   ) {
+      const result = await this.ch.query({
+         query: `
+            SELECT
+               timestamp,
+               service_name,
+               service_version,
+               kind,
+               message,
+               trace_id
+            FROM observability.logs
+            WHERE
+               service_name = {service:String}
+               AND kind >= {minKind:UInt8}
+            ORDER BY timestamp DESC
+            LIMIT {limit:UInt32}
+         `,
+         query_params: {
+            service,
+            minKind: LOG_KIND_PRIORITY[minKind],
+            limit,
+         },
+         format: "JSONEachRow",
+      });
+
+      return result.json<LogRow>();
+   }
+
+   async getTracesByTraceId(traceId: string) {
+      const result = await this.ch.query({
+         query: `
+            SELECT
+               timestamp,
+               trace_id,
+               span_id,
+               parent_span_id,
+               service_name,
+               service_version,
+               span_name,
+               span_kind,
+               status_code,
+               status_message,
+               duration_ns,
+               attributes,
+               events
+            FROM observability.traces
+            WHERE trace_id = {traceId:FixedString(32)}
+            ORDER BY timestamp ASC
+         `,
+         query_params: {
+            traceId,
+         },
+         format: "JSONEachRow",
+      });
+
+      return result.json<TraceRow>();
    }
 }

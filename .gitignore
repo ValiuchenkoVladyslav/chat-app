@@ -1,6 +1,10 @@
 node_modules/
 dist/
 
+# Nextjs
+.next/
+next-env.d.ts
+
 # Env
 *.env*
 !.example.env
