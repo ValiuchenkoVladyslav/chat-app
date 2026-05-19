@@ -33,7 +33,7 @@ export namespace Password {
 
 export namespace Session {
    function hash(input: Bun.BlobOrStringOrBuffer) {
-      return new Bun.CryptoHasher("shake256").update(input).digest();
+      return new Bun.CryptoHasher("shake256").update(input).digest("hex");
    }
 
    export async function get(reqHeaders: Headers) {
@@ -50,7 +50,7 @@ export namespace Session {
             expiresAt: sessionTbl.expiresAt,
          })
          .from(sessionTbl)
-         .where(eq(sessionTbl.tokenHash, hash(token).toHex()))
+         .where(eq(sessionTbl.tokenHash, hash(token)))
          .then((res) => res.at(0));
 
       if (!session || session.expiresAt.getTime() <= Date.now()) {
@@ -70,7 +70,7 @@ export namespace Session {
       await pg.insert(sessionTbl).values({
          userId,
          expiresAt,
-         tokenHash: hash(token).toHex(),
+         tokenHash: hash(token),
       });
 
       setCookie(resHeaders, "Authorization", token.toHex(), {
@@ -90,9 +90,7 @@ export namespace Session {
 
       const token = Uint8Array.fromHex(cookie);
 
-      await pg
-         .delete(sessionTbl)
-         .where(eq(sessionTbl.tokenHash, hash(token).toHex()));
+      await pg.delete(sessionTbl).where(eq(sessionTbl.tokenHash, hash(token)));
 
       deleteCookie(resHeaders, "Authorization", {
          path: "/",
