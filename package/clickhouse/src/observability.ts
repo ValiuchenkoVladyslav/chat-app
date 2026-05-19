@@ -67,9 +67,110 @@ export type LogBucketSize = "hour" | "day" | "week";
 export type LogBucket = {
    bucket: string;
    timeLabel: string;
+   infoCount: number;
    warningsCount: number;
    errorsCount: number;
+   totalCount: number;
 };
+
+type LogBucketQueryRow = {
+   bucketMs: number | string;
+   infoCount: number | string;
+   warningsCount: number | string;
+   errorsCount: number | string;
+   totalCount: number | string;
+};
+
+const HOUR_MS = 60 * 60 * 1000;
+const DAY_MS = 24 * HOUR_MS;
+
+const LOG_BUCKET_CONFIG = {
+   hour: {
+      count: 24,
+      intervalMs: HOUR_MS,
+      bucketExpression: "toStartOfHour(timestamp)",
+   },
+   day: {
+      count: 7,
+      intervalMs: DAY_MS,
+      bucketExpression: "toStartOfDay(timestamp)",
+   },
+   week: {
+      count: 4,
+      intervalMs: 7 * DAY_MS,
+      bucketExpression: "toStartOfWeek(timestamp, 1)",
+   },
+} satisfies Record<
+   LogBucketSize,
+   {
+      count: number;
+      intervalMs: number;
+      bucketExpression: string;
+   }
+>;
+
+const MONTH_LABELS = [
+   "Jan",
+   "Feb",
+   "Mar",
+   "Apr",
+   "May",
+   "Jun",
+   "Jul",
+   "Aug",
+   "Sep",
+   "Oct",
+   "Nov",
+   "Dec",
+] as const;
+
+function startOfUtcBucket(date: Date, size: LogBucketSize) {
+   const bucket = new Date(date);
+
+   bucket.setUTCMinutes(0, 0, 0);
+
+   if (size === "hour") {
+      return bucket;
+   }
+
+   bucket.setUTCHours(0, 0, 0, 0);
+
+   if (size === "day") {
+      return bucket;
+   }
+
+   const day = bucket.getUTCDay();
+   const mondayOffset = day === 0 ? 6 : day - 1;
+   bucket.setUTCDate(bucket.getUTCDate() - mondayOffset);
+
+   return bucket;
+}
+
+function getLogBucketWindow(size: LogBucketSize, now = new Date()) {
+   const config = LOG_BUCKET_CONFIG[size];
+   const currentBucket = startOfUtcBucket(now, size);
+   const start = new Date(
+      currentBucket.getTime() - (config.count - 1) * config.intervalMs,
+   );
+
+   return {
+      ...config,
+      start,
+      end: now,
+   };
+}
+
+function toCount(value: number | string | null | undefined) {
+   return Number(value ?? 0);
+}
+
+function formatLogBucketLabel(date: Date, size: LogBucketSize) {
+   if (size === "hour") {
+      return `${date.getUTCHours().toString().padStart(2, "0")}:00`;
+   }
+
+   return `${MONTH_LABELS[date.getUTCMonth()]} ${date.getUTCDate()}`;
+}
 
 export class Observability {
    constructor(
@@ -155,7 +256,10 @@ export class Observability {
       service: string,
       minKind: LogKind = "INFO",
       limit = 100,
+      bucketSize?: LogBucketSize,
    ) {
+      const window = bucketSize ? getLogBucketWindow(bucketSize) : null;
+
       const result = await this.ch.query({
          query: `
             SELECT
@@ -168,7 +272,12 @@ export class Observability {
             FROM observability.logs
             WHERE
                service_name = {service:String}
-               AND kind >= {minKind:UInt8}
+               AND CAST(kind, 'Int8') >= {minKind:Int8}
+               ${
+                  window
+                     ? "AND timestamp >= parseDateTime64BestEffort({start:String}, 3, 'UTC')"
+                     : ""
+               }
             ORDER BY timestamp DESC
             LIMIT {limit:UInt32}
          `,
@@ -176,11 +285,73 @@ export class Observability {
             service,
             minKind: LOG_KIND_PRIORITY[minKind],
             limit,
+            ...(window ? { start: toCHDate(window.start) } : {}),
          },
          format: "JSONEachRow",
       });
 
       return result.json<LogRow>();
+   }
+
+   async getLogBuckets(
+      service: string,
+      size: LogBucketSize,
+      minKind: LogKind = "WARNING",
+   ) {
+      const window = getLogBucketWindow(size);
+
+      const result = await this.ch.query({
+         query: `
+            SELECT
+               toUnixTimestamp(toDateTime(bucket, 'UTC')) * 1000 AS bucketMs,
+               countIf(kind = 'INFO') AS infoCount,
+               countIf(kind = 'WARNING') AS warningsCount,
+               countIf(kind = 'UNEXPECTED_ERROR') AS errorsCount,
+               count() AS totalCount
+            FROM
+            (
+               SELECT
+                  ${window.bucketExpression} AS bucket,
+                  kind
+               FROM observability.logs
+               WHERE
+                  service_name = {service:String}
+                  AND timestamp >= parseDateTime64BestEffort({start:String}, 3, 'UTC')
+                  AND timestamp <= parseDateTime64BestEffort({end:String}, 3, 'UTC')
+                  AND CAST(kind, 'Int8') >= {minKind:Int8}
+            )
+            GROUP BY bucket
+            ORDER BY bucket ASC
+         `,
+         query_params: {
+            service,
+            start: toCHDate(window.start),
+            end: toCHDate(window.end),
+            minKind: LOG_KIND_PRIORITY[minKind],
+         },
+         format: "JSONEachRow",
+      });
+
+      const rows = await result.json<LogBucketQueryRow>();
+      const rowsByBucket = new Map(
+         rows.map((row) => [Number(row.bucketMs), row]),
+      );
+
+      return Array.from({ length: window.count }, (_, index) => {
+         const date = new Date(
+            window.start.getTime() + index * window.intervalMs,
+         );
+         const row = rowsByBucket.get(date.getTime());
+
+         return {
+            bucket: toCHDate(date),
+            timeLabel: formatLogBucketLabel(date, size),
+            infoCount: toCount(row?.infoCount),
+            warningsCount: toCount(row?.warningsCount),
+            errorsCount: toCount(row?.errorsCount),
+            totalCount: toCount(row?.totalCount),
+         } satisfies LogBucket;
+      });
    }
 
    async getTracesByTraceId(traceId: string) {

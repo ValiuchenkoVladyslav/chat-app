@@ -11,10 +11,10 @@ export default function DashboardLayout(props: React.PropsWithChildren) {
                Logs
             </NavLink>
             <NavLink
-               href="/traces"
+               href="/metrics"
                className="aria-[current=page]:bg-sc p-2 duration-200 font-semibold rounded-lg"
             >
-               Traces
+               Metrics
             </NavLink>
          </aside>
 
