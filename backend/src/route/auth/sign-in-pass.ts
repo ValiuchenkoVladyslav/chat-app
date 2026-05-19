@@ -87,10 +87,17 @@ export const signInPassConfirm = os.auth.signInPassConfirm.handler(
          path: "/",
       });
 
-      const [user] = await pg
+      const user = await pg
          .select()
          .from(userTbl)
-         .where(eq(userTbl.emailPassCreds, claims.email));
+         .where(eq(userTbl.emailPassCreds, claims.email))
+         .then((res) => res.at(0));
+
+      if (!user) {
+         throw errors.BAD_REQUEST({
+            message: "User not found!",
+         });
+      }
 
       await Session.create(context.resHeaders, user.id);
 

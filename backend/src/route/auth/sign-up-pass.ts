@@ -112,7 +112,7 @@ export const signUpPassConfirm = os.auth.signUpPassConfirm.handler(
          }),
       );
 
-      const [user] = await pg
+      const user = await pg
          .with(insertCreds)
          .insert(userTbl)
          .values({
@@ -123,7 +123,15 @@ export const signUpPassConfirm = os.auth.signUpPassConfirm.handler(
          .returning({
             id: userTbl.id,
             createdAt: userTbl.createdAt,
+         })
+         .onConflictDoNothing()
+         .then((res) => res.at(0));
+
+      if (!user) {
+         throw errors.BAD_REQUEST({
+            message: "User already registered!",
          });
+      }
 
       await Session.create(context.resHeaders, user.id);
 
