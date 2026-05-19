@@ -18,12 +18,9 @@ import {
 const signInPassSchema = contract.auth.signInPass["~orpc"].inputSchema!;
 
 export async function signInWithPassword(
-   data: Record<string, FormDataEntryValue>,
+   data: unknown,
 ): Promise<Error | undefined> {
-   const parsed = signInPassSchema.safeParse({
-      email: data.email,
-      password: data.password,
-   });
+   const parsed = signInPassSchema.safeParse(data);
 
    if (!parsed.success) {
       return new Error(prettifyError(parsed.error));
@@ -72,6 +69,7 @@ export async function signInWithPassword(
    const tokenHash = new Bun.CryptoHasher("shake256")
       .update(token)
       .digest("hex");
+
    const expiresAt = new Date(Date.now() + 1000 * 60 * 60 * 24);
 
    await pg.insert(sessionTbl).values({

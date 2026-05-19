@@ -15,8 +15,7 @@ export async function userAuth() {
 
    const hashed = new Bun.CryptoHasher("shake256")
       .update(Uint8Array.fromHex(authCookie))
-      .digest()
-      .toHex();
+      .digest("hex");
 
    const session = await pg
       .select({

@@ -2,6 +2,7 @@
 
 import type { TraceRow, TraceStatusCode } from "@repo/clickhouse/observability";
 import { useMemo, useState } from "react";
+import { formatTimestamp, toIsoDate } from "./utils";
 
 const statusClasses = {
    UNSET: "border-blue-400/25 bg-blue-400/10 text-blue-100",
@@ -481,32 +482,6 @@ function compareBigInt(left: bigint, right: bigint) {
    }
 
    return 0;
-}
-
-function toIsoDate(value: string) {
-   if (value.includes("T")) {
-      return value.endsWith("Z") ? value : `${value}Z`;
-   }
-
-   return `${value.replace(" ", "T")}Z`;
-}
-
-function formatTimestamp(value: string) {
-   const date = new Date(toIsoDate(value));
-
-   if (Number.isNaN(date.getTime())) {
-      return value;
-   }
-
-   return new Intl.DateTimeFormat("en", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      second: "2-digit",
-      hour12: false,
-      timeZone: "UTC",
-   }).format(date);
 }
 
 function formatDuration(value: number | string) {

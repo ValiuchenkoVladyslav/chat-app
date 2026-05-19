@@ -5,6 +5,7 @@ import type {
 } from "@repo/clickhouse/observability";
 import Link from "next/link";
 import { getLogsForWindow } from "../actions";
+import { formatTimestamp, toIsoDate } from "./utils";
 
 const severityLabels = {
    INFO: "Info",
@@ -107,29 +108,4 @@ function LogRowContent(props: { log: LogRow }) {
          )}
       </div>
    );
-}
-
-function toIsoDate(value: string) {
-   if (value.includes("T")) {
-      return value.endsWith("Z") ? value : `${value}Z`;
-   }
-
-   return `${value.replace(" ", "T")}Z`;
-}
-
-function formatTimestamp(value: string) {
-   const date = new Date(toIsoDate(value));
-
-   if (Number.isNaN(date.getTime())) {
-      return value;
-   }
-
-   return new Intl.DateTimeFormat("en", {
-      month: "short",
-      day: "numeric",
-      hour: "2-digit",
-      minute: "2-digit",
-      hour12: false,
-      timeZone: "UTC",
-   }).format(date);
 }
