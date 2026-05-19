@@ -34,6 +34,7 @@ export type TraceEvent = {
 
 export type TraceRow = {
    timestamp: string;
+   start_unix_ns?: string | number;
 
    trace_id: string;
    span_id: string;
@@ -49,7 +50,7 @@ export type TraceRow = {
    status_code: TraceStatusCode;
    status_message: string | null;
 
-   duration_ns: number;
+   duration_ns: number | string;
 
    attributes: Record<string, string>;
 
@@ -66,6 +67,7 @@ export type LogBucketSize = "hour" | "day" | "week";
 
 export type LogBucket = {
    bucket: string;
+   bucketMs: number;
    timeLabel: string;
    infoCount: number;
    warningsCount: number;
@@ -146,8 +148,23 @@ function startOfUtcBucket(date: Date, size: LogBucketSize) {
    return bucket;
 }
 
-function getLogBucketWindow(size: LogBucketSize, now = new Date()) {
+function getLogBucketWindow(
+   size: LogBucketSize,
+   anchor?: Date | null,
+   now = new Date(),
+) {
    const config = LOG_BUCKET_CONFIG[size];
+
+   if (anchor && Number.isFinite(anchor.getTime())) {
+      const start = startOfUtcBucket(anchor, size);
+
+      return {
+         ...config,
+         start,
+         end: new Date(start.getTime() + config.count * config.intervalMs),
+      };
+   }
+
    const currentBucket = startOfUtcBucket(now, size);
    const start = new Date(
       currentBucket.getTime() - (config.count - 1) * config.intervalMs,
@@ -206,12 +223,7 @@ export class Observability {
          const ctx = span.spanContext();
 
          return {
-            timestamp: toCHDate(
-               new Date(
-                  Math.floor(span.startTime[0] * 1e3 + span.startTime[1] / 1e6),
-               ),
-            ),
-
+            timestamp: toCHDateTime64(span.startTime),
             trace_id: ctx.traceId,
             parent_span_id: span.parentSpanContext?.spanId ?? null,
 
@@ -235,11 +247,7 @@ export class Observability {
 
             events: span.events.map((event) => ({
                name: event.name,
-               timestamp: toCHDate(
-                  new Date(
-                     Math.floor(event.time[0] * 1e3 + event.time[1] / 1e6),
-                  ),
-               ),
+               timestamp: toCHDateTime64(event.time),
                attributes: {},
             })),
          } satisfies TraceRow;
@@ -257,8 +265,11 @@ export class Observability {
       minKind: LogKind = "INFO",
       limit = 100,
       bucketSize?: LogBucketSize,
+      bucketStart?: Date | null,
    ) {
-      const window = bucketSize ? getLogBucketWindow(bucketSize) : null;
+      const window = bucketSize
+         ? getLogBucketWindow(bucketSize, bucketStart)
+         : null;
 
       const result = await this.ch.query({
          query: `
@@ -278,6 +289,11 @@ export class Observability {
                      ? "AND timestamp >= parseDateTime64BestEffort({start:String}, 3, 'UTC')"
                      : ""
                }
+               ${
+                  window
+                     ? "AND timestamp < parseDateTime64BestEffort({end:String}, 3, 'UTC')"
+                     : ""
+               }
             ORDER BY timestamp DESC
             LIMIT {limit:UInt32}
          `,
@@ -285,7 +301,9 @@ export class Observability {
             service,
             minKind: LOG_KIND_PRIORITY[minKind],
             limit,
-            ...(window ? { start: toCHDate(window.start) } : {}),
+            ...(window
+               ? { start: toCHDate(window.start), end: toCHDate(window.end) }
+               : {}),
          },
          format: "JSONEachRow",
       });
@@ -297,8 +315,9 @@ export class Observability {
       service: string,
       size: LogBucketSize,
       minKind: LogKind = "WARNING",
+      bucketStart?: Date | null,
    ) {
-      const window = getLogBucketWindow(size);
+      const window = getLogBucketWindow(size, bucketStart);
 
       const result = await this.ch.query({
          query: `
@@ -317,7 +336,7 @@ export class Observability {
                WHERE
                   service_name = {service:String}
                   AND timestamp >= parseDateTime64BestEffort({start:String}, 3, 'UTC')
-                  AND timestamp <= parseDateTime64BestEffort({end:String}, 3, 'UTC')
+                  AND timestamp < parseDateTime64BestEffort({end:String}, 3, 'UTC')
                   AND CAST(kind, 'Int8') >= {minKind:Int8}
             )
             GROUP BY bucket
@@ -345,6 +364,7 @@ export class Observability {
 
          return {
             bucket: toCHDate(date),
+            bucketMs: date.getTime(),
             timeLabel: formatLogBucketLabel(date, size),
             infoCount: toCount(row?.infoCount),
             warningsCount: toCount(row?.warningsCount),
@@ -359,6 +379,7 @@ export class Observability {
          query: `
             SELECT
                timestamp,
+               toString(toUnixTimestamp64Nano(timestamp)) AS start_unix_ns,
                trace_id,
                span_id,
                parent_span_id,
@@ -383,4 +404,16 @@ export class Observability {
 
       return result.json<TraceRow>();
    }
+}
+
+function toCHDateTime64(value: [number, number]) {
+   const seconds = value[0];
+   const nanoseconds = value[1];
+   const datePart = new Date(seconds * 1000)
+      .toISOString()
+      .slice(0, 19)
+      .replace("T", " ");
+   const fractionalPart = nanoseconds.toString().padStart(9, "0");
+
+   return `${datePart}.${fractionalPart}`;
 }

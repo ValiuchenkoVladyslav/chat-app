@@ -33,7 +33,9 @@ export default async function LogsPage(props: LogsPageProps) {
    const time = parseTime(searchParams?.time);
    const minKind = severityToKind[severity];
    const bucketSize = timeToBucketSize[time];
-   const streamKey = `${severity}-${time}`;
+   const bucketStartMs =
+      time === "weeks" ? undefined : parseBucketStart(searchParams?.from);
+   const streamKey = `${severity}-${time}-${bucketStartMs ?? "latest"}`;
 
    return (
       <div className="flex w-full flex-col">
@@ -43,11 +45,20 @@ export default async function LogsPage(props: LogsPageProps) {
          </div>
 
          <Suspense key={`chart-${streamKey}`} fallback={<LogChartSkeleton />}>
-            <LogChart minKind={minKind} size={bucketSize} />
+            <LogChart
+               minKind={minKind}
+               severity={severity}
+               size={bucketSize}
+               bucketStartMs={bucketStartMs}
+            />
          </Suspense>
 
          <Suspense key={`list-${streamKey}`} fallback={<LogListSkeleton />}>
-            <LogList minKind={minKind} size={bucketSize} />
+            <LogList
+               minKind={minKind}
+               size={bucketSize}
+               bucketStartMs={bucketStartMs}
+            />
          </Suspense>
       </div>
    );
@@ -71,4 +82,21 @@ function parseTime(value: string | string[] | undefined): LogTimeValue {
    }
 
    return "hours";
+}
+
+function parseBucketStart(value: string | string[] | undefined) {
+   const param = Array.isArray(value) ? value[0] : value;
+
+   if (!param) {
+      return undefined;
+   }
+
+   const timestamp = Number(param);
+   const date = new Date(timestamp);
+
+   if (!Number.isFinite(timestamp) || !Number.isFinite(date.getTime())) {
+      return undefined;
+   }
+
+   return timestamp;
 }

@@ -45,6 +45,10 @@ export function LogFilterControls(props: LogFilterControlsProps) {
          nextParams.set(name, value);
       }
 
+      if (name === "time") {
+         nextParams.delete("from");
+      }
+
       const query = nextParams.toString();
 
       startTransition(() => {

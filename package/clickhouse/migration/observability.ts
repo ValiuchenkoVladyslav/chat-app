@@ -12,7 +12,7 @@ await ch.command({
    query: `
       CREATE TABLE IF NOT EXISTS observability.traces
          (
-            timestamp DateTime64(3, 'UTC') DEFAULT now64(3, 'UTC'),
+            timestamp DateTime64(9, 'UTC') DEFAULT now64(9, 'UTC'),
 
             trace_id FixedString(32),
             span_id FixedString(16),
@@ -45,7 +45,7 @@ await ch.command({
             events Array(
                Tuple(
                   name String,
-                  timestamp DateTime64(3, 'UTC'),
+                  timestamp DateTime64(9, 'UTC'),
                   attributes Map(LowCardinality(String), String)
                )
             ),
@@ -57,6 +57,13 @@ await ch.command({
             timestamp
          )
          TTL toDateTime(timestamp) + INTERVAL 30 DAY;
+   `,
+});
+
+await ch.command({
+   query: `
+      ALTER TABLE observability.traces
+      MODIFY COLUMN timestamp DateTime64(9, 'UTC') DEFAULT now64(9, 'UTC');
    `,
 });
 

@@ -21,10 +21,16 @@ const severityClasses = {
 type LogListProps = {
    minKind: LogKind;
    size: LogBucketSize;
+   bucketStartMs?: number | undefined;
 };
 
 export async function LogList(props: LogListProps) {
-   const logs = await getLogsForWindow(props.minKind, props.size);
+   const logs = await getLogsForWindow(
+      props.minKind,
+      props.size,
+      200,
+      props.bucketStartMs,
+   );
 
    return (
       <section className="min-h-screen pt-4">
