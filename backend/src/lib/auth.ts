@@ -42,7 +42,12 @@ export namespace Session {
          return null;
       }
 
-      const token = Uint8Array.fromHex(cookie);
+      let token: Uint8Array;
+      try {
+         token = Uint8Array.fromHex(cookie);
+      } catch {
+         return null;
+      }
 
       const session = await pg
          .select({
@@ -88,7 +93,12 @@ export namespace Session {
          return false;
       }
 
-      const token = Uint8Array.fromHex(cookie);
+      let token: Uint8Array;
+      try {
+         token = Uint8Array.fromHex(cookie);
+      } catch {
+         return null;
+      }
 
       await pg.delete(sessionTbl).where(eq(sessionTbl.tokenHash, hash(token)));
 
