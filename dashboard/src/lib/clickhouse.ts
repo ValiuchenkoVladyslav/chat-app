@@ -1,3 +1,5 @@
+import "server-only";
+
 import { createClient } from "@clickhouse/client";
 import { Observability } from "@repo/clickhouse/observability";
 import { env, SERVICE_NAME, VERSION } from "~/env";
