@@ -9,7 +9,7 @@ export default function SignInPage() {
    return (
       <div className="flex min-h-screen items-center justify-center p-4 w-full">
          <div className="w-full max-w-md rounded-lg bg-sc p-8 shadow-xl">
-            <h1 className="mb-2 text-3xl font-bold text-white">Dashboard</h1>
+            <h1 className="mb-2 text-3xl font-bold">Dashboard</h1>
             <p className="mb-8 text-slate-400">Sign in to access analytics</p>
 
             <form onSubmit={submit} className="space-y-4">

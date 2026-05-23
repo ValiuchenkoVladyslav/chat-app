@@ -1,0 +1,14 @@
+{
+   "name": "@repo/ui",
+   "type": "module",
+   "private": true,
+   "sideEffects": [
+      "**/*.css"
+   ],
+   "exports": {
+      "./globals.css": "./src/globals.css"
+   },
+   "dependencies": {
+      "zod": "^4.3.6"
+   }
+}
