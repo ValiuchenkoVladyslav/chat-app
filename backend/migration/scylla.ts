@@ -70,13 +70,14 @@ try {
       CREATE TABLE IF NOT EXISTS ${env.SCYLLA_KEYSPACE}.chat_participant (
          "chatId" TIMEUUID,
          "userId" INT,
+         direct BOOLEAN,
          PRIMARY KEY ("chatId", "userId")
       );
    `);
 
    await client.execute(`
       CREATE MATERIALIZED VIEW IF NOT EXISTS ${env.SCYLLA_KEYSPACE}.chat_participant_by_user AS
-         SELECT "chatId", "userId"
+         SELECT "chatId", "userId", direct
          FROM ${env.SCYLLA_KEYSPACE}.chat_participant
          WHERE "userId" IS NOT NULL AND "chatId" IS NOT NULL
          PRIMARY KEY ("userId", "chatId");

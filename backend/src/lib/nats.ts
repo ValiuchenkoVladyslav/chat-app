@@ -20,6 +20,19 @@ export namespace publish {
       return serialize(data, codecOptions);
    }
 
+   type EvtData<K extends ClientEvent["kind"]> = Extract<
+      ClientEvent,
+      { kind: K }
+   >["data"];
+
+   /// === presence ====
+   export function presence(uid: User.Valid["id"], online: boolean) {
+      nats.publish(
+         `user.presence.${uid}`,
+         encode({ userId: uid, online } satisfies EvtData<"Presence">),
+      );
+   }
+
    /// === direct chat ====
    // should be published to both creator and interlocutor because creator may be connected with 2 devices at same time
    export function newDirectChat(
@@ -27,24 +40,45 @@ export namespace publish {
       peer2: User.Valid["id"],
       chat: Chat.Valid,
    ) {
-      nats.publish(`chat.direct.${peer1}`, encode(chat));
-      nats.publish(`chat.direct.${peer2}`, encode(chat));
+      nats.publish(
+         `chat.direct.${peer1}`,
+         encode({
+            id: chat,
+            interlocutor: peer2,
+         } satisfies EvtData<"NewDirectChat">),
+      );
+      nats.publish(
+         `chat.direct.${peer2}`,
+         encode({
+            id: chat,
+            interlocutor: peer1,
+         } satisfies EvtData<"NewDirectChat">),
+      );
    }
 
    /// === message ===
    export function newMsg(msg: Message.Valid) {
-      nats.publish(`chat.${msg.chatId}.history.new`, encode(msg));
+      nats.publish(
+         `chat.${msg.chatId}.history.new`,
+         encode(msg satisfies EvtData<"NewMessage">),
+      );
    }
 
    export function editMsg(msg: Omit<Message.Valid, "authorId">) {
-      nats.publish(`chat.${msg.chatId}.history.edit`, encode(msg));
+      nats.publish(
+         `chat.${msg.chatId}.history.edit`,
+         encode(msg satisfies EvtData<"EditMessage">),
+      );
    }
 
    export function delMsg(
       id: Message.Valid["id"],
       chatId: Message.Valid["chatId"],
    ) {
-      nats.publish(`chat.${chatId}.history.delete`, encode(id));
+      nats.publish(
+         `chat.${chatId}.history.delete`,
+         encode(id satisfies EvtData<"DeleteMessage">),
+      );
    }
 }
 
@@ -59,6 +93,7 @@ export namespace subscribe {
       NewMessage: (s) => s.endsWith(".history.new"),
       EditMessage: (s) => s.endsWith(".history.edit"),
       DeleteMessage: (s) => s.endsWith(".history.delete"),
+      Presence: (s) => s.startsWith("user.presence."),
    };
 
    function subjectToKind(subject: string): ClientEvent["kind"] | null {
@@ -74,6 +109,7 @@ export namespace subscribe {
    export async function* forUser(
       id: User.Valid["id"],
       chats: Chat.Valid["id"][],
+      interlocutors: User.Valid["id"][],
       signal: AbortSignal,
    ): AsyncGenerator<ClientEvent, void, unknown> {
       const subs: Subscription[] = [];
@@ -106,6 +142,7 @@ export namespace subscribe {
       for (const subject of [
          `chat.direct.${id}`,
          ...chats.map((id) => `chat.${id}.history.*`),
+         ...interlocutors.map((id) => `user.presence.${id}`),
       ]) {
          subscribe(subject);
       }
@@ -118,9 +155,11 @@ export namespace subscribe {
          for await (const [evt] of stream) {
             // subscribe to new chat history when new direct chat is created
             if (evt.kind === "NewDirectChat") {
-               const newTopic = `chat.${evt.data.id}.history.*`;
+               subscribe(`chat.${evt.data.id}.history.*`);
 
-               subscribe(newTopic);
+               // subscribe to interlocutor presence events
+               subscribe(`user.online.${evt.data.interlocutor}`);
+               subscribe(`user.offline.${evt.data.interlocutor}`);
             }
 
             yield evt;

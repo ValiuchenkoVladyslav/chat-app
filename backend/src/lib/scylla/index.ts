@@ -1,4 +1,5 @@
-import { Chat, type Group, Message, type User } from "@repo/contract/model";
+import { Chat, type Group, Message, User } from "@repo/contract/model";
+import { boolean, object, type output } from "zod/v4";
 import { client, PREPARE, PREPARE_LOGGED, uuidv1 } from "~/scylla/client";
 
 export namespace ChatRepo {
@@ -15,11 +16,11 @@ export namespace ChatRepo {
                params: [chatId],
             },
             {
-               query: `INSERT INTO chat_participant ("chatId", "userId") VALUES (?, ?)`,
+               query: `INSERT INTO chat_participant ("chatId", "userId", direct) VALUES (?, ?, true)`,
                params: [chatId, from],
             },
             {
-               query: `INSERT INTO chat_participant ("chatId", "userId") VALUES (?, ?)`,
+               query: `INSERT INTO chat_participant ("chatId", "userId", direct) VALUES (?, ?, true)`,
                params: [chatId, to],
             },
          ],
@@ -52,17 +53,40 @@ export namespace ChatRepo {
       return Chat.schema.shape.id.parse(groupId);
    }
 
-   const userChatsSchema = Chat.schema.shape.id.array();
+   const userChatsSchema = object({
+      chatId: Chat.schema.shape.id,
+      direct: boolean(),
+   }).array();
    export async function getUserChats(
       uid: User.Valid["id"],
-   ): Promise<Chat.Valid["id"][]> {
-      const res = await client.execute(
-         `SELECT "chatId" FROM chat_participant_by_user WHERE "userId" = ?`,
+   ): Promise<output<typeof userChatsSchema>> {
+      const { rows } = await client.execute(
+         `SELECT "chatId", direct FROM chat_participant_by_user WHERE "userId" = ?`,
          [uid],
          PREPARE,
       );
 
-      return userChatsSchema.parse(res.rows.map((row) => row.get("chatId")));
+      return userChatsSchema.parse(rows);
+   }
+
+   const interlocutorsSchema = User.schema.shape.id.array();
+   export async function getInterlocutors(
+      forUid: User.Valid["id"],
+      directChats: Chat.Valid["id"][],
+   ): Promise<User.Valid["id"][]> {
+      if (directChats.length === 0) {
+         return [];
+      }
+
+      const placeholders = "?, ".repeat(directChats.length).slice(0, -2);
+
+      const { rows } = await client.execute(
+         `SELECT "userId" FROM chat_participant WHERE "chatId" IN (${placeholders}) AND "userId" != ? ALLOW FILTERING`,
+         [...directChats, forUid],
+         PREPARE,
+      );
+
+      return interlocutorsSchema.parse(rows.map((row) => row.get("userId")));
    }
 
    export async function del(chatId: Chat.Valid["id"]): Promise<boolean> {

@@ -49,20 +49,22 @@ export namespace Session {
          return null;
       }
 
+      const tokenHash = hash(token);
+
       const session = await pg
          .select({
             userId: sessionTbl.userId,
             expiresAt: sessionTbl.expiresAt,
          })
          .from(sessionTbl)
-         .where(eq(sessionTbl.tokenHash, hash(token)))
+         .where(eq(sessionTbl.tokenHash, tokenHash))
          .then((res) => res.at(0));
 
       if (!session || session.expiresAt.getTime() <= Date.now()) {
          return null;
       }
 
-      return session.userId as User.Valid["id"];
+      return [session.userId as User.Valid["id"], tokenHash] as const;
    }
 
    const EXPIRES_MS = 1000 * 60 * 60 * 24;

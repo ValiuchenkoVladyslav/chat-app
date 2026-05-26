@@ -67,11 +67,18 @@ export const sessionTbl = pgTable(
    {
       tokenHash: text().primaryKey(),
       expiresAt: timestamp().notNull(),
+
+      onlineUntil: timestamp().notNull().defaultNow(),
+
       userId: integer()
          .notNull()
          .references(() => userTbl.id, { onDelete: "cascade" }),
    },
-   (tbl) => [index("ExpiresAtIdx").on(tbl.expiresAt)],
+   (tbl) => [
+      index("ExpiresAtIdx").on(tbl.expiresAt),
+
+      index("SessionUserOnlineIdx").on(tbl.userId, tbl.onlineUntil),
+   ],
 );
 
 export const permissionsTbl = pgTable(

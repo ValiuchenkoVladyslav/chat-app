@@ -5,13 +5,9 @@ import { pos } from "~/os/ws";
 import { LoggerPlugin } from "./plugin.logger";
 
 import { createDirect } from "./route/chat/create-direct";
-import { deleteMessage } from "./route/chat/delete-message";
-import { getMessages } from "./route/chat/get-messages";
-import { sendMessage } from "./route/chat/send-message";
+import { deleteMessage, getMessages, sendMessage } from "./route/chat/messages";
 import { events } from "./route/events";
-import { find } from "./route/user/find";
-import { getProfile } from "./route/user/get-profile";
-import { me } from "./route/user/me";
+import { find, getProfile, me } from "./route/user/profile";
 
 const router = pos.router({
    user: {

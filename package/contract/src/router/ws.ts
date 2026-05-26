@@ -5,8 +5,18 @@ import { poc } from "./oc";
 
 export type ClientEvent =
    | {
+        kind: "Presence";
+        data: {
+           userId: User.Valid["id"];
+           online: boolean;
+        };
+     }
+   | {
         kind: "NewDirectChat";
-        data: Chat.Valid;
+        data: {
+           id: Chat.Valid;
+           interlocutor: User.Valid["id"];
+        };
      }
    | {
         kind: "NewMessage";
@@ -27,11 +37,11 @@ export const contract = {
 
       find: poc
          .input(User.schema.shape.username)
-         .output(type<User.Valid | null>()),
+         .output(type<Omit<User.Valid, "username"> | null>()),
 
       getProfile: poc
          .input(User.schema.shape.id)
-         .output(type<User.Valid | null>()),
+         .output(type<Omit<User.Valid, "id"> | null>()),
    },
 
    chat: {

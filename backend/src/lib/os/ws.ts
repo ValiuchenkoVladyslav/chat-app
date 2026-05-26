@@ -10,15 +10,16 @@ export interface WSCtx {
 export const pos = implement(contract)
    .$context<WSCtx>()
    .use(async ({ context, errors, next }) => {
-      const uid = await Session.get(context.conn.data);
-      if (!uid) {
+      const session = await Session.get(context.conn.data);
+      if (!session) {
          context.conn.close();
          throw errors.UNAUTHORIZED();
       }
 
       return next({
          context: {
-            uid,
+            uid: session[0],
+            tokenHash: session[1],
          },
       });
    });

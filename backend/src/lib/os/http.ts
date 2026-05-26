@@ -35,14 +35,15 @@ export const pos = os.use(async ({ context, errors, next }) => {
       });
    }
 
-   const uid = await Session.get(context.reqHeaders);
-   if (!uid) {
+   const session = await Session.get(context.reqHeaders);
+   if (!session) {
       throw errors.UNAUTHORIZED();
    }
 
    return next({
       context: {
-         uid,
+         uid: session[0],
+         tokenHash: session[1],
       },
    });
 });
