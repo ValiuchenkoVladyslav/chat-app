@@ -158,8 +158,7 @@ export namespace subscribe {
                subscribe(`chat.${evt.data.id}.history.*`);
 
                // subscribe to interlocutor presence events
-               subscribe(`user.online.${evt.data.interlocutor}`);
-               subscribe(`user.offline.${evt.data.interlocutor}`);
+               subscribe(`user.presence.${evt.data.interlocutor}`);
             }
 
             yield evt;
